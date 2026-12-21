@@ -1,84 +1,108 @@
 # Privacy Policy
 
-**Last updated: April 4, 2026**
+**Last updated: December 21, 2026**
 
 ## 1. Introduction
 
-This policy describes how the mobile application "Easy Strength Log" (Japanese display name: らくらく筋トレ記録; the "App") handles information.
+This policy describes how the mobile application "Rakuraku Kintore Log" (Japanese display name: らくらく筋トレ記録; the "App") handles information.
 
 **Operator:** shunsuke.saiito  
 **Contact:** infomationshunsuke@gmail.com
 
-## 2. Categories of Information
+## 2. Information handled by the App
 
-The App may process the following types of information in connection with its features.
+### 2.1 Training records
 
-### 2.1 Training and health-related data
+- Training records entered by the user, such as exercises, max weight, duration, and notes
+- These records are stored on the device. The developer does not keep them on a private server
 
-Workout sessions, exercises, sets, weight, reps, time, notes, and similar data entered by the user; body metrics where applicable.
+### 2.2 On-device settings and logs
 
-### 2.2 Device and usage
-
-App version, OS version, and device model may be used for compatibility and troubleshooting. Analytics events are primarily written to on-device logging; the default project configuration does not send them to third-party analytics backends automatically.
+- Settings such as weight unit, goals, notifications, and ad-frequency counters are stored on the device
+- Operation logs are written mainly to on-device logging. The App does not automatically send them to a developer-operated analytics service
 
 ### 2.3 Purchases
 
-Non-consumable in-app purchases ("Premium") are validated via Apple's App Store and StoreKit.
+- The current version does not offer in-app purchases or Premium features
 
 ### 2.4 Apple Health
 
-If the user enables "Save workouts to Health" in Settings, completed workouts may be written to Apple Health (HealthKit). If disabled, no such writes occur.
+- Only if the user enables "Save workouts to Health" in Settings, completed workouts are written to Apple Health (HealthKit)
+- The App does not read Health data
+- If the setting is off, no Health writes occur, and logging still works
+- Editing or deleting history does not rewrite samples already saved to Health
 
 ### 2.5 iCloud / CloudKit
 
-The App may sync data using the user's private CloudKit database tied to their Apple ID. Availability depends on Apple services, device settings, and App behavior. Processing is also subject to Apple's privacy policies.
+- The current version does not offer user-facing iCloud sync
+- Training records stay on the device
 
 ### 2.6 Notifications
 
-With OS permission, the App may schedule local notifications (e.g., reminders).
+- With OS permission, the App may schedule local notifications such as reminders
 
 ### 2.7 Advertising
 
-The App may use Google's Mobile Ads SDK (AdMob). Ad delivery may involve identifiers and device-related data sent to Google and partners under [Google's Privacy Policy](https://policies.google.com/privacy) and [AdMob-related disclosures](https://developers.google.com/admob/ios/privacy).
+- The App uses Google's Mobile Ads SDK (AdMob)
+- According to Google's disclosure and the SDK privacy manifest, ad delivery may send the following to Google and partners:
+  - Crash data, performance data, and other diagnostic data
+  - Coarse location, including location inferred from IP address
+  - Advertising data and product interaction data
+  - Device ID, such as the advertising identifier or other app- or developer-scoped identifiers
+- The App does not request App Tracking Transparency permission and does not access the advertising identifier (IDFA)
+- Ad requests disable personalized ads and Publisher first-party ID
+- The Google Mobile Ads SDK privacy manifest still declares Device ID as linked and used for tracking. While that declaration remains, this policy does not claim that tracking never occurs
+- The current build does not present a UMP consent message for the EEA / UK
+- See [Google Privacy Policy](https://policies.google.com/privacy) and [AdMob data disclosure](https://developers.google.com/admob/ios/privacy/data-disclosure)
 
-## 3. Purposes of Use
+### 2.8 Export and deletion
 
-Providing core features (logging, history, statistics, sharing, export, etc.), improving stability, optional Health sync, notifications, iCloud sync, ads where applicable, and legal compliance.
+- Training records can be exported as CSV from Settings
+- History can edit or delete simple records saved in this App
+- Deleting the App normally removes on-device records
 
-## 4. Retention and Deletion
+## 3. Purposes
 
-Data on device and in the user's iCloud account follows user actions (including app deletion) and Apple's service behavior.
+- Providing max-weight logging, history, statistics, sharing, and CSV export
+- Improving display and investigating issues
+- Optional Health writes and notifications when enabled by the user
+- Showing ads
+- Legal compliance
 
-## 5. Third Parties
+## 4. Retention and deletion
 
-**Apple Inc.:** App Store, StoreKit, HealthKit, iCloud, notification services.  
-**Google LLC:** Advertising (AdMob) when used.  
-Personal data is not sold. Disclosure may occur where required by law.
+- Training records remain on the device until the user edits or deletes them, deletes the App, or the device state changes
+- Data written to Health follows Apple Health controls
+- Information sent by the ads SDK is handled under Google's policies
+
+## 5. Third parties
+
+- **Apple Inc.:** App Store, HealthKit, notifications
+- **Google LLC:** Ad delivery (AdMob)
+- Personal data is not sold beyond this policy. Disclosure may occur where required by law
 
 ## 6. International transfers
 
-Data may be processed in countries where Apple or Google operate facilities, per their policies.
+- Apple or Google services may process data outside the user's country, under their policies
 
 ## 7. User rights
 
-Health, iCloud, and notification permissions can be managed in iOS Settings. Corrections and deletion of workout data depend on in-app features and export/delete flows. Requests regarding this policy may be sent to the contact above, within reasonable bounds.
+- Health and notification permissions can be managed in iOS Settings
+- Correction and deletion of training records depend on in-app features and CSV export
+- Privacy questions may be sent to the contact above, within reasonable bounds
 
 ## 8. Minors
 
-The App is not intended to encourage unsupervised use by children without guardian involvement where local law requires consent.
+- The App is not intended to encourage unsupervised use by children where local law requires guardian consent
 
 ## 9. Medical disclaimer
 
-The App is not a medical device. Information shown is for fitness logging only; consult qualified professionals for medical decisions.
+- The App is not a medical device. Consult qualified professionals for health decisions
 
 ## 10. Changes
 
-This policy may be updated. The revised version will be posted on this page or within the App. Material changes will be handled as required by applicable law.
+- This policy may be updated. The revised version will be posted on this page. Material changes will follow applicable law
 
 ## 11. Contact
 
 Questions about this policy may be sent to the contact email above.
-
----
-
-*This policy may be updated when the App changes.*

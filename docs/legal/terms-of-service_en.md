@@ -1,29 +1,29 @@
 # Terms of Service
 
-**Last updated: April 4, 2026**
+**Last updated: December 21, 2026**
 
 ## 1. Scope
 
-These terms govern use of the mobile application “Easy Strength Log” (Japanese display name: らくらく筋トレ記録; the “App”). By using the App, the user agrees to these terms.
+These terms govern use of the mobile application “Rakuraku Kintore Log” (Japanese display name: らくらく筋トレ記録; the “App”). By using the App, the user agrees to these terms.
 
 **Operator:** shunsuke.saiito  
 **Contact:** infomationshunsuke@gmail.com
 
 ## 2. Service
 
-The App provides workout logging, history and statistics, export, and optional features such as Health integration, notifications, iCloud sync, and advertising, as described in the App and on the store listing. Features may change with updates.
+The App provides training logs such as per-exercise max weight, history and statistics, CSV export, optional Health writes, notifications, and ads. The current version does not offer in-app purchases, Premium features, or user-facing iCloud sync. Features follow the in-app display and store listing.
 
 ## 3. Requirements
 
-A compatible device, supported OS version, network connectivity where needed, and an Apple ID for iCloud or purchases when those features are used.
+A compatible device and supported OS version are required. Network access may be needed for ads or external pages.
 
 ## 4. Accounts
 
-The App may operate without a separate account. Data is stored primarily on the device and, when enabled, on the user’s Apple services.
+The App does not require a separate account. Training records are stored on the device.
 
 ## 5. Paid features
 
-Non-consumable in-app purchases (“Premium”) may be offered via the App Store. Pricing, content, and refunds follow Apple’s [Terms and Conditions](https://www.apple.com/legal/internet-services/itunes/) and applicable store policies.
+The current version does not offer in-app purchases. If in-app purchases are offered later, pricing, content, and refunds will follow Apple’s [Terms and Conditions](https://www.apple.com/legal/internet-services/itunes/) and applicable store policies.
 
 ## 6. Prohibited conduct
 

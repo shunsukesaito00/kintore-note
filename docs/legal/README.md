@@ -13,8 +13,10 @@
 
 リポジトリが公開されている場合、GitHub 上の表示 URL の例:
 
-- 日本語: `https://github.com/shunsukesaito00/kintore-note/blob/main/docs/legal/privacy-policy_ja.md`
-- 英語: `https://github.com/shunsukesaito00/kintore-note/blob/main/docs/legal/privacy-policy_en.md`
+- 日本語: `https://github.com/shunsukesaito00/kintore-note/blob/workout-set-adjust/docs/legal/privacy-policy_ja.md`
+- 英語: `https://github.com/shunsukesaito00/kintore-note/blob/workout-set-adjust/docs/legal/privacy-policy_en.md`
+
+`main` ブランチの同パスは 404 になる。公開 default branch は `workout-set-adjust`。掲載文面の公開反映は承認後に行う。
 
 独自ドメインや GitHub Pages で HTML を公開する場合は、その HTTPS URL に差し替える。
 

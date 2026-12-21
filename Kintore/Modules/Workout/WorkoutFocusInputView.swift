@@ -15,10 +15,9 @@ struct WorkoutFocusInputView: View {
     @State private var showMemoSheet = false
     @State private var memoText = ""
     @State private var weightText = ""
-    @State private var repsText = ""
     @FocusState private var focused: Field?
 
-    private enum Field: Hashable { case weight, reps }
+    private enum Field: Hashable { case weight }
 
     private var exDraft: WorkoutExerciseDraft {
         guard exerciseIndex < viewModel.draft.exercises.count else {
@@ -79,7 +78,6 @@ struct WorkoutFocusInputView: View {
         let idx = activeIdx
         guard idx < viewModel.draft.exercises[exerciseIndex].sets.count else { return }
         weightText = viewModel.weightString(exerciseIndex: exerciseIndex, setIndex: idx)
-        repsText = viewModel.repsString(exerciseIndex: exerciseIndex, setIndex: idx)
     }
 
     /// 種目切替時: `editingSetIndex` をクリアした直後でも正しいセット行を参照する（`@State` 更新タイミングに依存しない）
@@ -89,7 +87,6 @@ struct WorkoutFocusInputView: View {
         let idx = sets.firstIndex { !$0.isCompleted } ?? max(sets.count - 1, 0)
         guard idx < sets.count else { return }
         weightText = viewModel.weightString(exerciseIndex: exerciseIndex, setIndex: idx)
-        repsText = viewModel.repsString(exerciseIndex: exerciseIndex, setIndex: idx)
     }
 
     // MARK: - Previous record
@@ -123,26 +120,15 @@ struct WorkoutFocusInputView: View {
     private var inputCard: some View {
         VStack(spacing: 16) {
             setIndicator
-            HStack(spacing: 24) {
-                numberColumn(
-                    label: String(localized: "set_header_weight"),
-                    text: $weightText,
-                    keyboard: .decimalPad,
-                    field: .weight,
-                    unit: weightUnit,
-                    onMinus: { stepWeight(-1) },
-                    onPlus: { stepWeight(1) }
-                )
-                numberColumn(
-                    label: String(localized: "set_header_reps"),
-                    text: $repsText,
-                    keyboard: .numberPad,
-                    field: .reps,
-                    unit: "rep",
-                    onMinus: { stepReps(-1) },
-                    onPlus: { stepReps(1) }
-                )
-            }
+            numberColumn(
+                label: String(localized: "set_header_weight"),
+                text: $weightText,
+                keyboard: .decimalPad,
+                field: .weight,
+                unit: weightUnit,
+                onMinus: { stepWeight(-1) },
+                onPlus: { stepWeight(1) }
+            )
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
@@ -205,11 +191,7 @@ struct WorkoutFocusInputView: View {
                 .lineLimit(1)
                 .frame(minHeight: 64)
                 .onChange(of: text.wrappedValue) { _, val in
-                    if field == .weight {
-                        viewModel.setWeight(exerciseIndex: exerciseIndex, setIndex: activeIdx, val)
-                    } else {
-                        viewModel.setReps(exerciseIndex: exerciseIndex, setIndex: activeIdx, val)
-                    }
+                    viewModel.setWeight(exerciseIndex: exerciseIndex, setIndex: activeIdx, val)
                 }
 
             HStack(spacing: 14) {
@@ -299,9 +281,6 @@ struct WorkoutFocusInputView: View {
                 viewModel.applyPreviousToRow(exerciseIndex: exerciseIndex, setIndex: activeIdx)
                 sync()
             }
-            utilButton(icon: "plus.circle", label: "セット") {
-                viewModel.addSet(exerciseIndex: exerciseIndex)
-            }
         }
     }
 
@@ -367,13 +346,8 @@ struct WorkoutFocusInputView: View {
                 .frame(width: 24, alignment: .center)
 
             Group {
-                if let w = s.weight, w > 0, let r = s.reps, r > 0 {
-                    let wStr = displayWeight(w)
-                    Text("\(wStr)\(weightUnit) × \(r)")
-                } else if let w = s.weight, w > 0 {
+                if let w = s.weight, w > 0 {
                     Text("\(displayWeight(w))\(weightUnit)")
-                } else if let r = s.reps, r > 0 {
-                    Text("× \(r)")
                 } else {
                     Text("—")
                 }
@@ -483,9 +457,6 @@ struct WorkoutFocusInputView: View {
         }
 
         viewModel.setCompleted(exerciseIndex: exerciseIndex, setIndex: idx, true)
-        if viewModel.draft.exercises[exerciseIndex].sets.allSatisfy({ $0.isCompleted }) {
-            viewModel.addSet(exerciseIndex: exerciseIndex)
-        }
         editingSetIndex = nil
         sync()
     }
@@ -495,13 +466,6 @@ struct WorkoutFocusInputView: View {
         let next = max(0, cur + Double(dir) * weightStep)
         weightText = next > 0 ? AppFormatters.formatWeightNumber(next) : ""
         viewModel.setWeight(exerciseIndex: exerciseIndex, setIndex: activeIdx, weightText)
-    }
-
-    private func stepReps(_ dir: Int) {
-        let cur = Int(repsText) ?? 0
-        let next = max(0, cur + dir)
-        repsText = next > 0 ? "\(next)" : ""
-        viewModel.setReps(exerciseIndex: exerciseIndex, setIndex: activeIdx, repsText)
     }
 
     private func displayWeight(_ kg: Double) -> String {

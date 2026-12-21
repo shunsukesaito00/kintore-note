@@ -17,12 +17,13 @@ enum KintoreSchemaV1: VersionedSchema {
             MemoTag.self,
             PersonalRecord.self,
             UserPreference.self,
-            BodyMeasurement.self,
         ]
     }
 }
 
-/// 将来 V2 を追加するときは `schemas` に並べ、`stages` に `MigrationStage` を定義する。
+/// 将来 Schema V2 で破壊的変更を入れるときは、`schemas` に V1/V2 を並べ `stages` を定義し、
+/// `ModelContainerFactory` の `ModelContainer` 生成に `migrationPlan: KintoreMigrationPlan.self` を再度渡す。
+/// 現状は既存 App Group ストアとの互換のため migrationPlan は使わない。
 enum KintoreMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] { [KintoreSchemaV1.self] }
     static var stages: [MigrationStage] { [] }

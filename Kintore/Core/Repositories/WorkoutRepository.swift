@@ -7,8 +7,6 @@ protocol WorkoutRepositoryProtocol {
     func createSession(template: WorkoutTemplate?) throws -> WorkoutSession
     /// 完了セッション件数（`endedAt != nil`）。一覧をフェッチせず `fetchCount` のみ。
     func countCompletedSessions() throws -> Int
-    /// 完了セッションに属するセット総数。設定画面の集計用。
-    func countSetsInCompletedSessions() throws -> Int
     func fetchRecentSessions(limit: Int, before startedAt: Date?) throws -> [WorkoutSession]
     /// 未完了（endedAt == nil）のセッションのうち最も新しい1件。
     func fetchIncompleteSession() throws -> WorkoutSession?
@@ -27,9 +25,9 @@ protocol WorkoutRepositoryProtocol {
     func fetchWorkoutExercises(for session: WorkoutSession) -> [WorkoutExercise]
     func fetchWorkoutSets(for workoutExercise: WorkoutExercise) -> [WorkoutSet]
     /// Draft から永続モデルを生成して保存。PR 更新は呼び出し側で行う。
-    func saveSession(from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?) throws -> WorkoutSession
+    func saveSession(from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?, recordKindRaw: String?) throws -> WorkoutSession
     /// 未完了セッションをドラフト内容で置き換えて完了させる（続きから保存用）。
-    func completeIncompleteSession(sessionId: UUID, from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?) throws -> WorkoutSession
+    func completeIncompleteSession(sessionId: UUID, from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?, recordKindRaw: String?) throws -> WorkoutSession
     /// 同一カレンダー日は1トレーニングとする: 未完了があればそのドラフトに base を追記、なければ当日完了済みがあれば再開して追記、なければ base をそのまま返す。
     func resolveDraftForStartingWorkoutToday(base: WorkoutSessionDraft) throws -> WorkoutSessionDraft
 }
@@ -53,19 +51,6 @@ final class WorkoutRepository: WorkoutRepositoryProtocol {
             predicate: #Predicate<WorkoutSession> { $0.endedAt != nil }
         )
         return try modelContext.fetchCount(descriptor)
-    }
-
-    func countSetsInCompletedSessions() throws -> Int {
-        // SwiftData の #Predicate は `a?.b?.c` のようなオプショナルチェーンを
-        // SQL に落とせず実行時に TERNARY(...).endedAt でクラッシュすることがあるため、
-        // 完了セッションをフェッチしてから Swift 側でセット数を合算する。
-        let descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate<WorkoutSession> { $0.endedAt != nil }
-        )
-        let sessions = try modelContext.fetch(descriptor)
-        return sessions.reduce(0) { total, session in
-            total + session.workoutExercises.reduce(0) { $0 + $1.sets.count }
-        }
     }
 
     func fetchRecentSessions(limit: Int, before startedAt: Date? = nil) throws -> [WorkoutSession] {
@@ -235,13 +220,14 @@ final class WorkoutRepository: WorkoutRepositoryProtocol {
         workoutExercise.sets.sorted { $0.orderIndex < $1.orderIndex }
     }
 
-    func saveSession(from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?) throws -> WorkoutSession {
+    func saveSession(from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?, recordKindRaw: String? = nil) throws -> WorkoutSession {
         let endedAt = Date()
         let durationSeconds = Int(endedAt.timeIntervalSince(draft.startedAt))
         let session = WorkoutSession(
             startedAt: draft.startedAt,
             endedAt: endedAt,
             durationSeconds: max(0, durationSeconds),
+            recordKindRaw: recordKindRaw,
             template: template
         )
         modelContext.insert(session)
@@ -260,7 +246,6 @@ final class WorkoutRepository: WorkoutRepositoryProtocol {
             for setDraft in exerciseDraft.sets.sorted(by: { $0.orderIndex < $1.orderIndex }) {
                 let ws = WorkoutSet(
                     weight: setDraft.weight,
-                    reps: setDraft.reps,
                     durationSeconds: setDraft.durationSeconds,
                     distanceMeters: setDraft.distanceMeters,
                     inclinePercent: setDraft.inclinePercent,
@@ -334,7 +319,7 @@ final class WorkoutRepository: WorkoutRepositoryProtocol {
         return draft
     }
 
-    func completeIncompleteSession(sessionId: UUID, from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?) throws -> WorkoutSession {
+    func completeIncompleteSession(sessionId: UUID, from draft: WorkoutSessionDraft, exerciseLookup: [UUID: Exercise], template: WorkoutTemplate?, recordKindRaw: String? = nil) throws -> WorkoutSession {
         guard let session = try fetchSession(by: sessionId), session.endedAt == nil else {
             throw NSError(domain: "WorkoutRepository", code: 1, userInfo: [NSLocalizedDescriptionKey: "未完了セッションが見つかりません"])
         }
@@ -363,7 +348,6 @@ final class WorkoutRepository: WorkoutRepositoryProtocol {
             for setDraft in exerciseDraft.sets.sorted(by: { $0.orderIndex < $1.orderIndex }) {
                 let ws = WorkoutSet(
                     weight: setDraft.weight,
-                    reps: setDraft.reps,
                     durationSeconds: setDraft.durationSeconds,
                     distanceMeters: setDraft.distanceMeters,
                     inclinePercent: setDraft.inclinePercent,
@@ -380,6 +364,9 @@ final class WorkoutRepository: WorkoutRepositoryProtocol {
             }
         }
         session.endedAt = endedAt
+        if let recordKindRaw {
+            session.recordKindRaw = recordKindRaw
+        }
         try modelContext.save()
         return session
     }

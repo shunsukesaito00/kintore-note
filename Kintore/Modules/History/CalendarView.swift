@@ -27,6 +27,8 @@ struct CalendarView: View {
     var onDaySelected: ((Date) -> Void)?
     var selectedBodyPart: String?
     var selectedDate: Date?
+    /// 履歴の修正・削除後など、同じ画面のまま再読込するための更新番号
+    var reloadToken: Int = 0
     /// 履歴など高密度画面では `screenHorizontalPaddingCompact` を渡す
     var horizontalInset: CGFloat = AppTheme.screenHorizontalPadding
     @State private var displayedMonth: Date = Date()
@@ -39,11 +41,13 @@ struct CalendarView: View {
         onDaySelected: ((Date) -> Void)? = nil,
         selectedBodyPart: String? = nil,
         selectedDate: Date? = nil,
+        reloadToken: Int = 0,
         horizontalInset: CGFloat = AppTheme.screenHorizontalPadding
     ) {
         self.onDaySelected = onDaySelected
         self.selectedBodyPart = selectedBodyPart
         self.selectedDate = selectedDate
+        self.reloadToken = reloadToken
         self.horizontalInset = horizontalInset
     }
 
@@ -90,6 +94,7 @@ struct CalendarView: View {
         .onAppear { loadSessions() }
         .onChange(of: displayedMonth) { _, _ in loadSessions() }
         .onChange(of: selectedBodyPart) { _, _ in loadSessions() }
+        .onChange(of: reloadToken) { _, _ in loadSessions() }
     }
 
     private func previousMonth() {

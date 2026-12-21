@@ -8,6 +8,7 @@ struct RoutineListView: View {
     @State private var templates: [WorkoutTemplate] = []
     @State private var showEdit: WorkoutTemplate?
     @State private var showNewRoutine = false
+    @State private var sessionDraft: WorkoutSessionDraft?
     @State private var loadError: String?
 
     var body: some View {
@@ -48,25 +49,37 @@ struct RoutineListView: View {
             } else {
                 Section {
                     ForEach(templates, id: \.id) { template in
-                        Button {
-                            showEdit = template
-                        } label: {
-                            HStack(spacing: AppTheme.spacingMD) {
-                                VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
-                                    Text(template.name)
-                                        .font(AppTheme.cardTitleFont)
-                                        .foregroundStyle(AppTheme.primaryText)
-                                    Text(String(format: String(localized: "routine_exercise_count_format"), template.items.count))
-                                        .font(AppTheme.captionTypographyFont)
+                        HStack(spacing: AppTheme.spacingMD) {
+                            Button {
+                                showEdit = template
+                            } label: {
+                                HStack(spacing: AppTheme.spacingMD) {
+                                    VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
+                                        Text(template.name)
+                                            .font(AppTheme.cardTitleFont)
+                                            .foregroundStyle(AppTheme.primaryText)
+                                        Text(String(format: String(localized: "routine_exercise_count_format"), template.items.count))
+                                            .font(AppTheme.captionTypographyFont)
+                                            .foregroundStyle(AppTheme.secondaryText)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
                             }
-                            .padding(.vertical, AppTheme.spacingXS)
+                            .buttonStyle(.plain)
+                            Button {
+                                sessionDraft = draft(from: template)
+                            } label: {
+                                Text(String(localized: "nav_workout_start"))
+                                    .font(AppTheme.captionTypographyFont.weight(.semibold))
+                                    .foregroundStyle(AppTheme.accent)
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(template.items.isEmpty)
                         }
+                        .padding(.vertical, AppTheme.spacingXS)
                     }
                     .onDelete(perform: deleteTemplates)
                 } header: {
@@ -89,6 +102,20 @@ struct RoutineListView: View {
             }
         }
         .onAppear { loadTemplates() }
+        .fullScreenCover(item: $sessionDraft) { draft in
+            WorkoutSessionFlowView(
+                draft: draft,
+                onDismiss: { sessionDraft = nil },
+                onSaveSuccess: { _, presentInterstitial in
+                    sessionDraft = nil
+                    if presentInterstitial {
+                        WorkoutFinishInterstitialPresenter.shared.recordSuccessfulSave()
+                        WorkoutFinishInterstitialPresenter.shared.presentAfterSuccessfulSaveIfNeeded()
+                    }
+                }
+            )
+            .environment(\.modelContext, modelContext)
+        }
         .sheet(item: $showEdit) { template in
             RoutineEditView(template: template, onDismiss: {
                 showEdit = nil
@@ -105,6 +132,28 @@ struct RoutineListView: View {
             .environment(\.modelContext, modelContext)
             .standardSheetChrome()
         }
+    }
+
+    private func draft(from template: WorkoutTemplate) -> WorkoutSessionDraft {
+        let items = template.items.sorted { $0.orderIndex < $1.orderIndex }
+        let exercises = items.enumerated().compactMap { index, item -> WorkoutExerciseDraft? in
+            guard let exercise = item.exercise else { return nil }
+            return WorkoutExerciseDraft(
+                exerciseId: exercise.id,
+                exerciseName: exercise.name,
+                exerciseKind: exercise.exerciseKind,
+                cardioInputStyle: exercise.cardioInputStyle,
+                orderIndex: index,
+                sets: [WorkoutSetDraft(orderIndex: 0)]
+            )
+        }
+        let base = WorkoutSessionDraft(
+            startedAt: Date(),
+            templateId: template.id,
+            templateName: template.name,
+            exercises: exercises
+        )
+        return (try? WorkoutRepository(modelContext: modelContext).resolveDraftForStartingWorkoutToday(base: base)) ?? base
     }
 
     private func loadTemplates() {

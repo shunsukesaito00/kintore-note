@@ -7,7 +7,6 @@ import SwiftData
 /// 前回セット1行分（種目タイプに応じて使うフィールドが異なる）
 struct PreviousSetSnapshot {
     var weight: Double?
-    var reps: Int?
     var durationSeconds: Int?
     var distanceMeters: Double?
     var inclinePercent: Double?
@@ -19,8 +18,6 @@ struct PreviousRecordDTO {
     /// 有酸素の入力レイアウト（`Exercise.cardioInputStyle`）
     var cardioInputStyle: String?
     var weight: Double?
-    var reps: Int?
-    var setCount: Int
     var date: Date?
     var sets: [PreviousSetSnapshot]
 }
@@ -36,7 +33,6 @@ final class PreviousRecordService {
     func fetchPreviousRecord(exerciseId: UUID) throws -> PreviousRecordDTO? {
         guard let we = try workoutRepository.fetchPreviousWorkoutExercise(for: exerciseId) else { return nil }
         let sets = workoutRepository.fetchWorkoutSets(for: we)
-        let setCount = sets.count
         let firstSet = sets.first
         let date = we.session?.endedAt ?? we.session?.startedAt
         let kind = ExerciseKind(stored: we.exercise?.exerciseKind)
@@ -44,7 +40,6 @@ final class PreviousRecordService {
         let snapshots: [PreviousSetSnapshot] = sets.map { s in
             PreviousSetSnapshot(
                 weight: s.weight,
-                reps: s.reps,
                 durationSeconds: s.durationSeconds,
                 distanceMeters: s.distanceMeters,
                 inclinePercent: s.inclinePercent,
@@ -55,8 +50,6 @@ final class PreviousRecordService {
             exerciseKind: kind,
             cardioInputStyle: we.exercise?.cardioInputStyle,
             weight: firstSet?.weight,
-            reps: firstSet?.reps,
-            setCount: setCount,
             date: date,
             sets: snapshots
         )

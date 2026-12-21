@@ -76,6 +76,14 @@ struct RoutineEditView: View {
                     )
                 }
             }
+            .alert(String(localized: "alert_save_title"), isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } }
+            )) {
+                Button(String(localized: "common_ok"), role: .cancel) { saveError = nil }
+            } message: {
+                Text(saveError ?? "")
+            }
             .onAppear {
                 if let t = template {
                     name = t.name
@@ -138,18 +146,23 @@ struct RoutineEditView: View {
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
-        if let t = template {
-            t.name = trimmed
-            try? templateRepository.updateTemplate(t)
-        } else if !pendingExercises.isEmpty {
-            let newTemplate = WorkoutTemplate(name: trimmed)
-            try? templateRepository.insertTemplate(newTemplate)
-            for (i, ex) in pendingExercises.enumerated() {
-                try? templateRepository.addItem(to: newTemplate, exercise: ex, orderIndex: i)
+        saveError = nil
+        do {
+            if let t = template {
+                t.name = trimmed
+                try templateRepository.updateTemplate(t)
+            } else if !pendingExercises.isEmpty {
+                let newTemplate = WorkoutTemplate(name: trimmed)
+                try templateRepository.insertTemplate(newTemplate)
+                for (i, ex) in pendingExercises.enumerated() {
+                    try templateRepository.addItem(to: newTemplate, exercise: ex, orderIndex: i)
+                }
             }
+            dismiss()
+            onDismiss()
+        } catch {
+            saveError = error.localizedDescription
         }
-        dismiss()
-        onDismiss()
     }
 }
 

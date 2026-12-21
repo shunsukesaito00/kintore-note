@@ -8,14 +8,13 @@ import UIKit
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Binding var openWorkoutAfterOnboarding: Bool
     @AppStorage(AppDeepLinkHandler.mainTabIndexStorageKey) private var selectedTabIndex = 0
 
-    init(openWorkoutAfterOnboarding: Binding<Bool>) {
-        _openWorkoutAfterOnboarding = openWorkoutAfterOnboarding
+    init() {
         let tabBar = UITabBarAppearance()
-        tabBar.configureWithDefaultBackground()
+        tabBar.configureWithTransparentBackground()
         tabBar.backgroundColor = AppTheme.tabBarBackgroundUIColor
+        tabBar.shadowColor = UIColor.separator.withAlphaComponent(0.2)
         let item = UITabBarItemAppearance()
         let normal = UIColor.secondaryLabel
         let selected = AppTheme.accentUIColor
@@ -33,7 +32,7 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selectedTabIndex) {
             NavigationStack {
-                HomeView(openWorkoutAfterOnboarding: $openWorkoutAfterOnboarding)
+                HomeView()
                     .navigationDestination(for: UUID.self) { sessionId in
                         SessionDetailView(sessionId: sessionId)
                     }
@@ -85,13 +84,13 @@ struct MainTabView: View {
             .accessibilityHint(String(localized: "tab_settings_a11y_hint"))
         }
         .animation(AppTheme.animationTabTransition(reduceMotion: reduceMotion), value: selectedTabIndex)
-        .tint(AppTheme.accent)
+        .tint(AppTheme.accentStrong)
         .toolbarBackground(AppTheme.tabBarChromeBackground, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 }
 
 #Preview {
-    MainTabView(openWorkoutAfterOnboarding: .constant(false))
+    MainTabView()
         .modelContainer(for: [WorkoutSession.self, Exercise.self, WorkoutExercise.self, WorkoutSet.self], inMemory: true)
 }

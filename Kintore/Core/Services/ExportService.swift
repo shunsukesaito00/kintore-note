@@ -12,7 +12,6 @@ enum ExportService {
         let exerciseName: String
         let setIndex: Int
         let weight: Double?
-        let reps: Int?
     }
 
     private static let dateFormatter: DateFormatter = {
@@ -61,7 +60,7 @@ enum ExportService {
             let periodLine = "# 対象期間: \(dayOnlyFormatter.string(from: s)) 〜 \(dayOnlyFormatter.string(from: lastIncluded))（完了セッションの開始日時がこの範囲）"
             rows.append(periodLine)
         }
-        rows.append("日付,種目名,種目タイプ,スーパーセットID,セット,重量(\(weightUnit)),回数,秒,距離(m),補助")
+        rows.append("日付,種目名,種目タイプ,スーパーセットID,セット,重量(\(weightUnit)),秒,距離(m),補助")
         for session in sessions {
             rows.append(contentsOf: sessionCSVLines(session: session, weightUnit: weightUnit))
         }
@@ -73,7 +72,7 @@ enum ExportService {
         let exportDateLine = "# エクスポート日時: \(dateFormatter.string(from: Date()))"
         let idLine = "# セッションID: \(session.id.uuidString)"
         var rows: [String] = [exportDateLine, idLine]
-        rows.append("日付,種目名,種目タイプ,スーパーセットID,セット,重量(\(weightUnit)),回数,秒,距離(m),補助")
+        rows.append("日付,種目名,種目タイプ,スーパーセットID,セット,重量(\(weightUnit)),秒,距離(m),補助")
         rows.append(contentsOf: sessionCSVLines(session: session, weightUnit: weightUnit))
         return rows.joined(separator: "\n")
     }
@@ -89,33 +88,14 @@ enum ExportService {
             let sets = we.sets.sorted { $0.orderIndex < $1.orderIndex }
             for (idx, set) in sets.enumerated() {
                 let w = set.weight.map { AppFormatters.formatWeightNumber($0) } ?? ""
-                let r = set.reps.map { "\($0)" } ?? ""
                 let sec = set.durationSeconds.map { "\($0)" } ?? ""
                 let dist = set.distanceMeters.map { AppFormatters.formatWeightNumber($0) } ?? ""
                 let assisted = (set.isAssisted == true) ? "あり" : ""
-                let line = [dateStr, name, kind, sup, "\(idx + 1)", w, r, sec, dist, assisted].map { escapeCSV($0) }.joined(separator: ",")
+                let line = [dateStr, name, kind, sup, "\(idx + 1)", w, sec, dist, assisted].map { escapeCSV($0) }.joined(separator: ",")
                 lines.append(line)
             }
         }
         return lines
-    }
-
-    /// 身体記録を CSV に変換。体重は常に **kg** で出力（アプリ内部と一致）。先頭にエクスポート日時。
-    static func buildBodyMeasurementsCSV(modelContext: ModelContext) throws -> String {
-        let repo = BodyMeasurementRepository(modelContext: modelContext)
-        let items = try repo.fetchAllSortedByDate()
-        let chronological = items.sorted { $0.measuredAt < $1.measuredAt }
-        let exportDateLine = "# エクスポート日時: \(dateFormatter.string(from: Date()))"
-        var rows: [String] = [exportDateLine, "測定日時,体重(kg),体脂肪率(%),メモ"]
-        for m in chronological {
-            let dateStr = dateFormatter.string(from: m.measuredAt)
-            let w = m.weightKg.map { AppFormatters.formatWeightNumber($0) } ?? ""
-            let f = m.bodyFatPercent.map { AppFormatters.formatWeightNumber($0) } ?? ""
-            let note = m.note ?? ""
-            let line = [dateStr, w, f, note].map { escapeCSV($0) }.joined(separator: ",")
-            rows.append(line)
-        }
-        return rows.joined(separator: "\n")
     }
 
     /// 種目単位の CSV（1セット1行）。`from` / `to` はセッションの `endedAt` でフィルタ（`to` は排他的）。
@@ -143,14 +123,13 @@ enum ExportService {
         } else if let e = end {
             rows.append("# 対象期間: \(dayOnlyFormatter.string(from: e)) より前")
         }
-        rows.append("日付,種目名,セット,重量(\(weightUnit)),回数")
+        rows.append("日付,種目名,セット,重量(\(weightUnit))")
         for (we, session) in history {
             let date = dateFormatter.string(from: session.endedAt ?? session.startedAt)
             let name = we.exercise?.name ?? "—"
             for set in we.sets.sorted(by: { $0.orderIndex < $1.orderIndex }) {
                 let w = set.weight.map { AppFormatters.formatWeightNumber($0) } ?? ""
-                let r = set.reps.map(String.init) ?? ""
-                rows.append([date, name, "\(set.orderIndex + 1)", w, r].map(escapeCSV).joined(separator: ","))
+                rows.append([date, name, "\(set.orderIndex + 1)", w].map(escapeCSV).joined(separator: ","))
             }
         }
         return rows.joined(separator: "\n")
@@ -165,27 +144,22 @@ enum ExportService {
 
     /// CSV を一時ファイルに書き込み、共有用 URL を返す。ファイル名にバックアップ日時を含める。
     static func writeExportToTempFile(csv: String) -> URL? {
-        writeCSVToTempFile(csv: csv, fileNamePrefix: "KintoreNote_export")
+        writeCSVToTempFile(csv: csv, fileNamePrefix: "RakurakuKintoreLog_export")
     }
 
     /// 期間指定エクスポート用ファイル名プレフィックス。
     static func writeRangedSessionsExportToTempFile(csv: String) -> URL? {
-        writeCSVToTempFile(csv: csv, fileNamePrefix: "KintoreNote_export_range")
-    }
-
-    /// 身体記録 CSV 用の一時ファイル。
-    static func writeBodyMeasurementsExportToTempFile(csv: String) -> URL? {
-        writeCSVToTempFile(csv: csv, fileNamePrefix: "KintoreNote_body")
+        writeCSVToTempFile(csv: csv, fileNamePrefix: "RakurakuKintoreLog_export_range")
     }
 
     /// 単一セッション CSV 用。
     static func writeSessionExportToTempFile(csv: String) -> URL? {
-        writeCSVToTempFile(csv: csv, fileNamePrefix: "KintoreNote_session")
+        writeCSVToTempFile(csv: csv, fileNamePrefix: "RakurakuKintoreLog_session")
     }
 
     /// 種目 CSV 用。
     static func writeExerciseExportToTempFile(csv: String) -> URL? {
-        writeCSVToTempFile(csv: csv, fileNamePrefix: "KintoreNote_exercise")
+        writeCSVToTempFile(csv: csv, fileNamePrefix: "RakurakuKintoreLog_exercise")
     }
 
     private static func writeCSVToTempFile(csv: String, fileNamePrefix: String) -> URL? {

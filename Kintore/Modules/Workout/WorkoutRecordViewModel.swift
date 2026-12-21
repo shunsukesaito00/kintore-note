@@ -59,20 +59,14 @@ final class WorkoutRecordViewModel {
         draft.exercises.reduce(0) { $0 + $1.sets.count }
     }
 
-    var sessionSummaryTotalReps: Int {
-        draft.exercises.reduce(0) { acc, ex in
-            acc + ex.sets.reduce(0) { $0 + ($1.reps ?? 0) }
-        }
-    }
-
-    /// 総挙上（kg）。重量×回数が有効なセットのみ `VolumeCalculator` で合算。
+    /// 総負荷（kg）。重量のみを合算。
     var sessionSummaryTotalVolumeKg: Double {
         draft.exercises.reduce(0) { total, ex in
             let kind = ExerciseKind(stored: ex.exerciseKind)
             switch kind {
             case .strength, .weightedBodyweight:
                 return total + ex.sets.reduce(0.0) { t, s in
-                    t + VolumeCalculator.volume(weight: s.weight, reps: s.reps)
+                    t + max(0, s.weight ?? 0)
                 }
             case .time, .cardio:
                 return total
@@ -85,7 +79,7 @@ final class WorkoutRecordViewModel {
         for ex in draft.exercises {
             if !ex.freeMemo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
             for set in ex.sets {
-                if set.weight != nil || set.reps != nil || set.durationSeconds != nil || set.distanceMeters != nil
+                if set.weight != nil || set.durationSeconds != nil || set.distanceMeters != nil
                     || set.inclinePercent != nil || set.speedKmh != nil || set.isCompleted {
                     return true
                 }
@@ -218,13 +212,6 @@ final class WorkoutRecordViewModel {
         maybeAutoCompleteAfterEdit(exerciseIndex: exerciseIndex, setIndex: setIndex)
     }
 
-    func setReps(exerciseIndex: Int, setIndex: Int, _ string: String) {
-        guard exerciseIndex < draft.exercises.count,
-              setIndex < draft.exercises[exerciseIndex].sets.count else { return }
-        draft.exercises[exerciseIndex].sets[setIndex].reps = Int(string)
-        maybeAutoCompleteAfterEdit(exerciseIndex: exerciseIndex, setIndex: setIndex)
-    }
-
     // MARK: - セット行 列7「完了」（Toggle → isCompleted / completedAt）
 
     /// そのセットの完了状態。true で `completedAt` を設定し、休憩・PR 判定を行う。false で `completedAt` を消す。
@@ -239,10 +226,9 @@ final class WorkoutRecordViewModel {
             let kind = exerciseKind(at: exerciseIndex)
             if kind.participatesInPersonalRecord,
                let w = draft.exercises[exerciseIndex].sets[setIndex].weight,
-               let r = draft.exercises[exerciseIndex].sets[setIndex].reps,
-               w > 0, r > 0 {
+               w > 0 {
                 let exId = draft.exercises[exerciseIndex].exerciseId
-                if (try? personalRecordService.updateIfNeeded(exerciseId: exId, weight: w, reps: r, achievedAt: completedAt)) == true {
+                if (try? personalRecordService.updateIfNeeded(exerciseId: exId, weight: w, achievedAt: completedAt)) == true {
                     newPrBannerText = "🏆 NEW PR! \(draft.exercises[exerciseIndex].exerciseName)"
                 }
             }
@@ -400,13 +386,6 @@ final class WorkoutRecordViewModel {
         draft.exercises[exerciseIndex].sets[setIndex].isAssisted = value
     }
 
-    func repsString(exerciseIndex: Int, setIndex: Int) -> String {
-        guard exerciseIndex < draft.exercises.count,
-              setIndex < draft.exercises[exerciseIndex].sets.count else { return "" }
-        let r = draft.exercises[exerciseIndex].sets[setIndex].reps
-        return r.map { "\($0)" } ?? ""
-    }
-
     func durationString(exerciseIndex: Int, setIndex: Int) -> String {
         guard exerciseIndex < draft.exercises.count,
               setIndex < draft.exercises[exerciseIndex].sets.count else { return "" }
@@ -490,8 +469,7 @@ final class WorkoutRecordViewModel {
         switch kind {
         case .strength, .weightedBodyweight:
             let w = s.weight ?? 0
-            let r = s.reps ?? 0
-            shouldComplete = w > 0 && r > 0
+            shouldComplete = w > 0
         case .time:
             shouldComplete = (s.durationSeconds ?? 0) > 0
         case .cardio:
@@ -531,28 +509,26 @@ final class WorkoutRecordViewModel {
     func previousRecordSummary(exerciseId: UUID, weightUnit: String = "kg") -> String? {
         guard let dto = previousRecords[exerciseId] else { return nil }
         let dateStr = dto.date.map { AppFormatters.formatDateWithWeekday($0) } ?? ""
-        let tail = dto.setCount > 0 ? " × \(dto.setCount)セット" : ""
         let body: String
         switch dto.exerciseKind {
         case .time:
             let sec = dto.sets.first?.durationSeconds.map { "\($0)秒" } ?? "—"
-            body = "前回 \(sec)\(tail)"
+            body = "前回 \(sec)"
         case .cardio:
             let d0 = dto.sets.first
             if dto.cardioInputStyle == CardioInputStyle.treadmill.rawValue {
                 let inc = d0?.inclinePercent.map { AppFormatters.formatWeightNumber($0) + "%" } ?? "—"
                 let sp = d0?.speedKmh.map { AppFormatters.formatWeightNumber($0) } ?? "—"
                 let sec = d0?.durationSeconds.map { "\($0)秒" } ?? "—"
-                body = "前回 \(inc) / \(sp) km/h / \(sec)\(tail)"
+                body = "前回 \(inc) / \(sp) km/h / \(sec)"
             } else {
                 let km = d0?.distanceMeters.map { AppFormatters.formatWeightNumber($0 / 1000) } ?? "—"
                 let sec = d0?.durationSeconds.map { "\($0)秒" } ?? "—"
-                body = "前回 \(km)km / \(sec)\(tail)"
+                body = "前回 \(km)km / \(sec)"
             }
         case .strength, .weightedBodyweight:
             let w = dto.weight.map { AppFormatters.formatWeightNumber($0) } ?? "—"
-            let r = dto.reps.map { "\($0)" } ?? "—"
-            body = "前回 \(w)\(weightUnit) × \(r)\(tail)"
+            body = "前回 \(w)\(weightUnit)"
         }
         if dateStr.isEmpty { return body }
         return "\(body) 最終 \(dateStr)"
@@ -603,8 +579,8 @@ final class WorkoutRecordViewModel {
     ) -> String? {
         switch kind {
         case .strength, .weightedBodyweight:
-            guard let w = set.weight, let r = set.reps, w > 0, r > 0 else { return nil }
-            return "\(AppFormatters.formatWeightNumber(w))\(weightUnit) × \(r)\(String(localized: "unit_reps"))"
+            guard let w = set.weight, w > 0 else { return nil }
+            return "\(AppFormatters.formatWeightNumber(w))\(weightUnit)"
         case .time:
             guard let s = set.durationSeconds, s > 0 else { return nil }
             return "\(s)\(String(localized: "unit_seconds"))"
@@ -638,7 +614,7 @@ final class WorkoutRecordViewModel {
         let t = dto.sets[idx]
         switch dto.exerciseKind {
         case .strength, .weightedBodyweight:
-            return t.weight != nil && t.reps != nil && (t.weight ?? 0) > 0 && (t.reps ?? 0) > 0
+            return (t.weight ?? 0) > 0
         case .time:
             return t.durationSeconds != nil && (t.durationSeconds ?? 0) > 0
         case .cardio:
@@ -660,7 +636,6 @@ final class WorkoutRecordViewModel {
         switch dto.exerciseKind {
         case .strength, .weightedBodyweight:
             draft.exercises[exerciseIndex].sets[setIndex].weight = t.weight
-            draft.exercises[exerciseIndex].sets[setIndex].reps = t.reps
         case .time:
             draft.exercises[exerciseIndex].sets[setIndex].durationSeconds = t.durationSeconds
         case .cardio:
@@ -689,7 +664,6 @@ final class WorkoutRecordViewModel {
         switch kind {
         case .strength, .weightedBodyweight:
             draft.exercises[exerciseIndex].sets[setIndex].weight = above.weight
-            draft.exercises[exerciseIndex].sets[setIndex].reps = above.reps
             draft.exercises[exerciseIndex].sets[setIndex].setNote = above.setNote
         case .time:
             draft.exercises[exerciseIndex].sets[setIndex].durationSeconds = above.durationSeconds
@@ -729,11 +703,9 @@ final class WorkoutRecordViewModel {
             switch dto.exerciseKind {
             case .strength, .weightedBodyweight:
                 let w = t.weight
-                let r = t.reps
                 newSets.append(WorkoutSetDraft(
                     id: UUID(),
                     weight: (w != nil && w! > 0) ? w : nil,
-                    reps: (r != nil && r! > 0) ? r : nil,
                     orderIndex: i,
                     isCompleted: false,
                     completedAt: nil,
@@ -790,9 +762,7 @@ final class WorkoutRecordViewModel {
         guard let dto = previousRecords[exId], !dto.sets.isEmpty else { return false }
         switch dto.exerciseKind {
         case .strength, .weightedBodyweight:
-            return dto.sets.contains { t in
-                (t.weight != nil && (t.weight ?? 0) > 0) && (t.reps != nil && (t.reps ?? 0) > 0)
-            }
+            return dto.sets.contains { ( $0.weight ?? 0 ) > 0 }
         case .time:
             return dto.sets.contains { ($0.durationSeconds ?? 0) > 0 }
         case .cardio:
@@ -818,15 +788,14 @@ final class WorkoutRecordViewModel {
         }
     }
 
-    /// Apple Watch からの入力。重量×回の種目で、先頭の未完了セットに重量（kg）・回数を入れて完了する。
-    func applyWatchWeightRepsComplete(weightKg: Double, reps: Int) {
-        guard weightKg > 0, reps > 0 else { return }
+    /// Apple Watch からの入力。重量系種目で、先頭の未完了セットに重量（kg）を入れて完了する。
+    func applyWatchWeightComplete(weightKg: Double) {
+        guard weightKg > 0 else { return }
         for exIndex in 0..<draft.exercises.count {
             guard exerciseKind(at: exIndex).usesLoadVolume else { continue }
             let sets = draft.exercises[exIndex].sets
             for setIndex in 0..<sets.count where !sets[setIndex].isCompleted {
                 draft.exercises[exIndex].sets[setIndex].weight = weightKg
-                draft.exercises[exIndex].sets[setIndex].reps = reps
                 setCompleted(exerciseIndex: exIndex, setIndex: setIndex, true)
                 return
             }
@@ -837,30 +806,45 @@ final class WorkoutRecordViewModel {
         isSaving = true
         saveError = nil
         do {
+            let saveContext = ModelContext(modelContext.container)
+            let saveExercises = ExerciseRepository(modelContext: saveContext)
+            let saveWorkouts = WorkoutRepository(modelContext: saveContext)
             var lookup: [UUID: Exercise] = [:]
             for exDraft in draft.exercises {
-                if let ex = try exerciseRepository.fetchExercise(by: exDraft.exerciseId) {
+                if let ex = try saveExercises.fetchExercise(by: exDraft.exerciseId) {
                     lookup[exDraft.exerciseId] = ex
                 }
             }
             var template: WorkoutTemplate?
             if let tid = draft.templateId {
-                template = try TemplateRepository(modelContext: modelContext).fetchTemplate(by: tid)
+                template = try TemplateRepository(modelContext: saveContext).fetchTemplate(by: tid)
             }
             let saved: WorkoutSession
             if let resumeId = draft.resumingPersistentSessionId {
-                saved = try workoutRepository.completeIncompleteSession(sessionId: resumeId, from: draft, exerciseLookup: lookup, template: template)
+                saved = try saveWorkouts.completeIncompleteSession(
+                    sessionId: resumeId,
+                    from: draft,
+                    exerciseLookup: lookup,
+                    template: template,
+                    recordKindRaw: WorkoutRecordKind.detailed.rawValue
+                )
             } else {
-                saved = try workoutRepository.saveSession(from: draft, exerciseLookup: lookup, template: template)
+                saved = try saveWorkouts.saveSession(
+                    from: draft,
+                    exerciseLookup: lookup,
+                    template: template,
+                    recordKindRaw: WorkoutRecordKind.detailed.rawValue
+                )
             }
             if let template = template {
-                try? TemplateRepository(modelContext: modelContext).markTemplateUsed(template, at: Date())
+                try? TemplateRepository(modelContext: saveContext).markTemplateUsed(template, at: Date())
             }
+            let savePR = PersonalRecordService(modelContext: saveContext)
             for exDraft in draft.exercises {
                 guard ExerciseKind(stored: exDraft.exerciseKind).participatesInPersonalRecord else { continue }
                 for setDraft in exDraft.sets where setDraft.isCompleted {
-                    guard let w = setDraft.weight, let r = setDraft.reps, w > 0, r > 0 else { continue }
-                    _ = try? personalRecordService.updateIfNeeded(exerciseId: exDraft.exerciseId, weight: w, reps: r, achievedAt: setDraft.completedAt ?? Date())
+                    guard let w = setDraft.weight, w > 0 else { continue }
+                    _ = try? savePR.updateIfNeeded(exerciseId: exDraft.exerciseId, weight: w, achievedAt: setDraft.completedAt ?? Date())
                 }
             }
             isSaving = false

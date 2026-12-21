@@ -56,7 +56,7 @@ final class TemplateRepository: TemplateRepositoryProtocol {
     /// テンプレの種目順で WorkoutSession と WorkoutExercise（セットなし）を生成。セットは記録画面で追加する。
     /// - Parameter modelContext: 使用する ModelContext（通常は呼び出し元の context）
     func buildSessionFromTemplate(_ template: WorkoutTemplate, modelContext: ModelContext) throws -> WorkoutSession {
-        let session = WorkoutSession(startedAt: Date(), template: template)
+        let session = WorkoutSession(startedAt: Date(), recordKindRaw: WorkoutRecordKind.detailed.rawValue, template: template)
         modelContext.insert(session)
         let items = template.items.sorted { $0.orderIndex < $1.orderIndex }
         for (index, item) in items.enumerated() {

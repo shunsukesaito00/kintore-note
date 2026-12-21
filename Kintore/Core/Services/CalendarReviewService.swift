@@ -29,7 +29,7 @@ final class CalendarReviewService {
             guard !filteredExercises.isEmpty else { continue }
             let day = cal.component(.day, from: session.startedAt)
             let volume = filteredExercises.reduce(0.0) { total, we in
-                total + we.sets.reduce(0.0) { $0 + VolumeCalculator.volume(weight: $1.weight, reps: $1.reps) }
+                total + we.sets.reduce(0.0) { $0 + max(0, $1.weight ?? 0) }
             }
             let cur = map[day] ?? CalendarDaySummaryDTO(sessionCount: 0, totalVolume: 0)
             map[day] = CalendarDaySummaryDTO(sessionCount: cur.sessionCount + 1, totalVolume: cur.totalVolume + volume)

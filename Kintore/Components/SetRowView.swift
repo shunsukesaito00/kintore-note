@@ -9,7 +9,7 @@ struct SetRowView: View {
     let exerciseKind: ExerciseKind
     let orderIndex: Int
     @Binding var weight: String
-    @Binding var reps: String
+    @Binding var secondaryValue: String
     @Binding var setType: String
     @Binding var rpe: Int?
     @Binding var isAssisted: Bool
@@ -30,7 +30,7 @@ struct SetRowView: View {
 
     private enum Field {
         case weight
-        case reps
+        case secondary
         case duration
     }
 
@@ -185,14 +185,14 @@ struct SetRowView: View {
                             unit: "%",
                             keyboard: .decimalPad,
                             focusTag: .weight,
-                            onSubmit: { focusedField = .reps },
+                            onSubmit: { focusedField = .secondary },
                             accessibilityLabel: String(format: String(localized: "set_a11y_treadmill_incline_fmt"), orderIndex + 1)
                         )
                         memoTreadmillInputColumn(
-                            text: $reps,
+                            text: $secondaryValue,
                             unit: String(localized: "unit_kmh"),
                             keyboard: .decimalPad,
-                            focusTag: .reps,
+                            focusTag: .secondary,
                             onSubmit: { focusedField = .duration },
                             accessibilityLabel: String(format: String(localized: "set_a11y_treadmill_speed_fmt"), orderIndex + 1)
                         )
@@ -250,7 +250,7 @@ struct SetRowView: View {
                             .foregroundStyle(Color(uiColor: .tertiaryLabel))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "set_input_clear_reps_a11y"))
+                    .accessibilityLabel("クリア")
                 }
             }
             .padding(.vertical, 2)
@@ -440,13 +440,13 @@ struct SetRowView: View {
                 subscriptLabel: "%",
                 keyboard: .decimalPad,
                 focusTag: .weight,
-                onSubmit: { focusedField = .reps }
+                onSubmit: { focusedField = .secondary }
             )
             legacyTreadmillField(
-                text: $reps,
+                text: $secondaryValue,
                 subscriptLabel: String(localized: "unit_kmh"),
                 keyboard: .decimalPad,
-                focusTag: .reps,
+                focusTag: .secondary,
                 onSubmit: { focusedField = .duration }
             )
             legacyTreadmillField(
@@ -636,7 +636,7 @@ struct SetRowView: View {
                     .focused($focusedField, equals: .weight)
                     .onSubmit {
                         if exerciseKind == .cardio || exerciseKind == .strength || exerciseKind == .weightedBodyweight {
-                            focusedField = .reps
+                            focusedField = .secondary
                         } else {
                             focusedField = nil
                         }
@@ -699,7 +699,7 @@ struct SetRowView: View {
                     .focused($focusedField, equals: .weight)
                     .onSubmit {
                         if exerciseKind == .cardio || exerciseKind == .strength || exerciseKind == .weightedBodyweight {
-                            focusedField = .reps
+                            focusedField = .secondary
                         } else {
                             focusedField = nil
                         }
@@ -740,15 +740,21 @@ struct SetRowView: View {
                     .foregroundStyle(AppTheme.tertiaryText)
                     .frame(minHeight: AppTheme.memoStrengthRowMinHeight)
                     .frame(maxWidth: .infinity)
+            } else if exerciseKind == .strength || exerciseKind == .weightedBodyweight {
+                Text("—")
+                    .font(AppTheme.setInputNumericFont)
+                    .foregroundStyle(AppTheme.tertiaryText)
+                    .frame(minHeight: AppTheme.memoStrengthRowMinHeight)
+                    .frame(maxWidth: .infinity)
             } else {
                 HStack(alignment: .center, spacing: 4) {
                     HStack(spacing: 2) {
-                        TextField("", text: $reps)
+                        TextField("", text: $secondaryValue)
                             .keyboardType(.numberPad)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled(true)
                             .submitLabel(.done)
-                            .focused($focusedField, equals: .reps)
+                            .focused($focusedField, equals: .secondary)
                             .onSubmit { focusedField = nil }
                             .font(AppTheme.memoStrengthNumericInputFont)
                             .multilineTextAlignment(.center)
@@ -756,22 +762,22 @@ struct SetRowView: View {
                             .minimumScaleFactor(0.88)
                             .frame(maxWidth: .infinity)
                             .accessibilityLabel(secondAccessibilityLabel)
-                        if !reps.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        if !secondaryValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Button {
                                 HapticHelper.light()
-                                reps = ""
+                                secondaryValue = ""
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
                                     .font(.system(size: 12))
                                     .foregroundStyle(Color(uiColor: .tertiaryLabel))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(String(localized: "set_input_clear_reps_a11y"))
+                            .accessibilityLabel("クリア")
                         }
                     }
                     .padding(.vertical, 2)
                     .padding(.horizontal, 2)
-                    .background(memoFieldChrome(isFocused: focusedField == .reps))
+                    .background(memoFieldChrome(isFocused: focusedField == .secondary))
                     .frame(minHeight: AppTheme.memoStrengthRowMinHeight)
                     .frame(maxWidth: .infinity)
 
@@ -792,19 +798,24 @@ struct SetRowView: View {
                     .font(AppTheme.setInputNumericFont)
                     .foregroundStyle(AppTheme.tertiaryText)
                     .frame(minHeight: 34)
+            } else if exerciseKind == .strength || exerciseKind == .weightedBodyweight {
+                Text("—")
+                    .font(AppTheme.setInputNumericFont)
+                    .foregroundStyle(AppTheme.tertiaryText)
+                    .frame(minHeight: 34)
             } else {
                 HStack(spacing: 2) {
                     TextField(
                         "",
-                        text: $reps,
-                        prompt: Text(memoFlowInputStyle ? String(localized: "set_input_reps_placeholder") : "—")
+                        text: $secondaryValue,
+                        prompt: Text("—")
                             .foregroundStyle(AppTheme.tertiaryText)
                     )
                         .keyboardType(.numberPad)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled(true)
                         .submitLabel(.done)
-                        .focused($focusedField, equals: .reps)
+                        .focused($focusedField, equals: .secondary)
                         .onSubmit { focusedField = nil }
                         .font(memoFlowInputStyle ? AppTheme.memoStrengthNumericInputFont : AppTheme.setInputNumericFont)
                         .multilineTextAlignment(.center)
@@ -840,7 +851,7 @@ struct SetRowView: View {
 
     private var secondSubscript: String {
         switch exerciseKind {
-        case .strength, .weightedBodyweight: return String(localized: "set_input_subscript_reps")
+        case .strength, .weightedBodyweight: return ""
         case .time: return ""
         case .cardio: return String(localized: "unit_seconds")
         }
@@ -862,7 +873,7 @@ struct SetRowView: View {
         let n = orderIndex + 1
         switch exerciseKind {
         case .strength, .weightedBodyweight:
-            return String(format: String(localized: "set_a11y_strength_reps_fmt"), n)
+            return ""
         case .time: return ""
         case .cardio:
             return String(format: String(localized: "set_a11y_cardio_seconds_fmt"), n)
@@ -885,7 +896,7 @@ struct SetRowView: View {
                     exerciseKind: .strength,
                     orderIndex: 0,
                     weight: $w,
-                    reps: $r,
+                    secondaryValue: $r,
                     setType: $st,
                     rpe: $rp,
                     isAssisted: $asst,

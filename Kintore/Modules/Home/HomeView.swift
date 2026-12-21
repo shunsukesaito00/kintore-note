@@ -1,39 +1,33 @@
 // File: Modules/Home/HomeView.swift
-// ホーム: MEMO 風ダッシュボード + セッションフローへのエントリ
+// ホーム: 種目ごとの最大値を記録し、今日の結果と成長の予告を見せる
 
 import SwiftUI
 import SwiftData
+import StoreKit
+
+private struct CompletedSessionItem: Identifiable {
+    let id: UUID
+}
 
 private struct SessionFlowRequest: Identifiable {
     let id = UUID()
     let draft: WorkoutSessionDraft
 }
 
-private struct CompletedSessionItem: Identifiable {
-    let id: UUID
-}
-
-private struct MaxWeightSheetPayload: Identifiable {
-    var id: UUID { exerciseId }
-    let exerciseId: UUID
-    let exerciseName: String
-}
-
 struct HomeView: View {
     @AppStorage(AppTheme.weightUnitStorageKey) private var weightUnit: String = "kg"
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.requestReview) private var requestReview
     @Bindable private var premium = PremiumService.shared
-    @Binding var openWorkoutAfterOnboarding: Bool
+    @ObservedObject private var adConsent = AdConsentManager.shared
     @State private var viewModel: HomeViewModel?
-    @State private var sessionFlowRequest: SessionFlowRequest?
     @State private var completedSession: CompletedSessionItem?
-    @State private var showWeeklyGoalSheet = false
-    @State private var showMonthlyGoalSheet = false
-    @State private var maxWeightSheet: MaxWeightSheetPayload?
-    @State private var maxWeightSheetField = ""
+    @State private var sessionFlowRequest: SessionFlowRequest?
     @State private var simpleSaveError: String?
-    @State private var calendarExpanded = false
-    @State private var showExercisePicker = false
+    @State private var showHomeMenuEditor = false
+    @State private var showDiscardIncompleteConfirm = false
+    @State private var isSavingSimpleRecord = false
+    @State private var pendingInterstitialAfterSummary = false
 
     private var horizontalPadding: CGFloat { AppTheme.screenHorizontalPadding }
 
@@ -49,23 +43,30 @@ struct HomeView: View {
         .appTabRootChrome()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                NavigationLink {
-                    SettingsView()
-                        .environment(\.modelContext, modelContext)
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(AppTheme.accent)
-                }
-                .accessibilityLabel(String(localized: "nav_settings_title"))
-                .accessibilityHint(String(localized: "home_toolbar_settings_a11y_hint"))
-            }
             ToolbarItem(placement: .principal) {
                 Text(String(localized: "app_display_name"))
                     .font(AppTheme.headlineFont)
                     .foregroundStyle(AppTheme.primaryText)
                     .dynamicTypeNavigationPrincipal()
+            }
+        }
+        .sheet(item: $completedSession, onDismiss: {
+            presentPendingInterstitialIfNeeded()
+        }) { item in
+            WorkoutCompleteSummaryView(sessionId: item.id) {
+                completedSession = nil
+            }
+            .environment(\.modelContext, modelContext)
+            .standardSheetChrome()
+        }
+        .sheet(isPresented: $showHomeMenuEditor) {
+            if let vm = viewModel {
+                HomeMenuEditSheet(viewModel: vm) {
+                    showHomeMenuEditor = false
+                    viewModel?.loadRecentSessions()
+                }
+                .environment(\.modelContext, modelContext)
+                .standardSheetChrome()
             }
         }
         .fullScreenCover(item: $sessionFlowRequest) { request in
@@ -76,60 +77,35 @@ struct HomeView: View {
                     viewModel?.loadRecentSessions()
                     WidgetDataStore.updateFrom(modelContext: modelContext)
                 },
-                onSaveSuccess: { savedId in
+                onSaveSuccess: { savedId, presentInterstitial in
                     sessionFlowRequest = nil
                     viewModel?.loadRecentSessions()
+                    WidgetDataStore.updateFrom(modelContext: modelContext)
+                    if presentInterstitial {
+                        WorkoutFinishInterstitialPresenter.shared.recordSuccessfulSave()
+                    }
+                    pendingInterstitialAfterSummary = presentInterstitial
                     completedSession = CompletedSessionItem(id: savedId)
                 }
             )
             .environment(\.modelContext, modelContext)
         }
-        .sheet(item: $completedSession) { item in
-            WorkoutCompleteSummaryView(sessionId: item.id) {
-                completedSession = nil
+        .alert(String(localized: "home_incomplete_discard_title"), isPresented: $showDiscardIncompleteConfirm) {
+            Button(String(localized: "common_cancel"), role: .cancel) {}
+            Button(String(localized: "home_incomplete_discard_confirm"), role: .destructive) {
+                viewModel?.discardIncompleteSession()
             }
-            .environment(\.modelContext, modelContext)
-            .standardSheetChrome()
-        }
-        .sheet(isPresented: $showWeeklyGoalSheet) {
-            WeeklyGoalEditorSheet(initialGoal: viewModel?.weeklyWorkoutGoalSessions ?? 0) {
-                viewModel?.loadRecentSessions()
-            }
-            .environment(\.modelContext, modelContext)
-            .standardSheetChrome()
-        }
-        .sheet(isPresented: $showMonthlyGoalSheet) {
-            MonthlyGoalEditorSheet(initialGoal: viewModel?.monthlyWorkoutGoalSessions ?? 0) {
-                viewModel?.loadRecentSessions()
-            }
-            .environment(\.modelContext, modelContext)
-            .standardSheetChrome()
-        }
-        .sheet(isPresented: $showExercisePicker) {
-            ExercisePickerView(
-                onSelect: { _ in
-                    showExercisePicker = false
-                    viewModel?.loadRecentSessions()
-                },
-                memoSessionStyle: true
-            )
-            .environment(\.modelContext, modelContext)
-            .standardSheetChrome()
-        }
-        .sheet(item: $maxWeightSheet) { payload in
-            HomeMaxWeightInputSheet(
-                exerciseName: payload.exerciseName,
-                weightText: $maxWeightSheetField,
-                onSave: {
-                    viewModel?.setWeightDraft(exerciseId: payload.exerciseId, text: maxWeightSheetField)
-                }
-            )
-            .presentationDetents([.medium])
-            .standardSheetChrome()
+        } message: {
+            Text(String(localized: "home_incomplete_discard_message"))
         }
         .onAppear {
             createViewModelAndLoadIfNeeded()
             WidgetDataStore.updateFrom(modelContext: modelContext)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if let vm = viewModel {
+                bottomRecordBar(vm: vm)
+            }
         }
     }
 
@@ -138,159 +114,166 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppTheme.sectionBlockSpacing) {
                 if let error = vm.errorMessage {
-                    HStack(spacing: AppTheme.spacingSM) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(AppTheme.destructive)
-                        Text(error)
-                            .font(AppTheme.captionTypographyFont)
-                            .foregroundStyle(AppTheme.destructive)
-                        Spacer()
-                        Button { vm.loadRecentSessions() } label: {
-                            Text(String(localized: "common_retry"))
-                                .font(AppTheme.captionTypographyFont)
-                                .foregroundStyle(AppTheme.accent)
-                        }
+                    errorBanner(message: error) {
+                        vm.loadRecentSessions()
                     }
-                    .padding(AppTheme.spacingMD)
-                    .background(AppTheme.destructive.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius, style: .continuous))
-                    .padding(.horizontal, horizontalPadding)
-                }
-                HomeMonthlyGoalCard(
-                    monthGoal: vm.monthlyWorkoutGoalSessions,
-                    monthCount: vm.monthSessionCount,
-                    onEdit: { showMonthlyGoalSheet = true }
-                )
-                .padding(.horizontal, horizontalPadding)
-
-                if vm.monthlyWorkoutGoalSessions == 0 {
-                    Button {
-                        showMonthlyGoalSheet = true
-                    } label: {
-                        HStack(spacing: AppTheme.spacingSM) {
-                            Image(systemName: "calendar")
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(AppTheme.accent)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(String(localized: "home_monthly_goal_prompt_title"))
-                                    .font(AppTheme.bodyTypographyFont.weight(.semibold))
-                                    .foregroundStyle(AppTheme.primaryText)
-                                    .multilineTextAlignment(.leading)
-                                Text(String(localized: "home_monthly_goal_prompt_subtitle"))
-                                    .font(AppTheme.captionTypographyFont)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .multilineTextAlignment(.leading)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(AppTheme.tertiaryText)
-                        }
-                        .padding(AppTheme.spacingMD)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(AppTheme.cardBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                                .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
-                        )
-                    }
-                    .buttonStyle(.plain)
                     .padding(.horizontal, horizontalPadding)
                 }
 
-                HomeUserMenuListSection(viewModel: vm, onAddExercise: {
-                    showExercisePicker = true
-                }, onTapMaxRecord: { ex in
-                    maxWeightSheetField = vm.weightDraftByExerciseId[ex.id] ?? ""
-                    maxWeightSheet = MaxWeightSheetPayload(exerciseId: ex.id, exerciseName: ex.name)
-                })
-                .padding(.horizontal, horizontalPadding)
-
-                VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
-                    if let simpleSaveError {
-                        Text(simpleSaveError)
-                            .font(AppTheme.captionTypographyFont)
-                            .foregroundStyle(AppTheme.destructive)
-                    }
-                    PrimaryButton(title: String(localized: "home_simple_record_cta")) {
-                        Task { await commitTodaySimpleRecord() }
-                    }
-                    .disabled(vm.exercisesReadyForSimpleCommit().isEmpty)
-
-                    if vm.incompleteSession != nil {
-                        PrimaryButton(title: String(localized: "home_continue_session")) {
-                            sessionFlowRequest = SessionFlowRequest(draft: draftForSessionFlow())
-                        }
-                        .accessibilityHint(String(localized: "home_continue_session_a11y_hint"))
-                    }
-                }
-                .padding(.horizontal, horizontalPadding)
-
-                DisclosureGroup(isExpanded: $calendarExpanded) {
-                    HomeMemoBlueHeader(viewModel: vm, onGoalTap: {
-                        showMonthlyGoalSheet = true
-                    })
-                } label: {
-                    Text(String(localized: "home_calendar_section_title"))
-                        .font(AppTheme.bodyTypographyFont.weight(.semibold))
+                if vm.incompleteSession != nil {
+                    incompleteSessionBanner
                         .padding(.horizontal, horizontalPadding)
                 }
 
-                // 本日のログ + 直近の実績
-                VStack(alignment: .leading, spacing: AppTheme.cardStackSpacing) {
-                    HomeMemoDayLogSection(
-                        sessions: vm.todaySessions,
-                        weightUnit: weightUnit,
-                        sectionTitle: "本日のトレーニング"
-                    )
-
-                    if !vm.recentDisplayItems.isEmpty {
-                        VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
-                            SectionHeaderView(title: String(localized: "home_recent_sessions_section"))
-                            VStack(spacing: AppTheme.spacingSM) {
-                                ForEach(vm.recentDisplayItems) { item in
-                                    NavigationLink(value: item.sessionId) {
-                                        RecentSessionCardView(item: item)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            Button {
-                                UserDefaults.standard.set(1, forKey: AppDeepLinkHandler.mainTabIndexStorageKey)
-                            } label: {
-                                HStack {
-                                    Text(String(localized: "home_open_full_history"))
-                                        .font(AppTheme.captionTypographyFont.weight(.medium))
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption.weight(.semibold))
-                                }
-                                .foregroundStyle(AppTheme.accent)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
+                // 1. 今日の最大値入力（本丸）
+                HomeTodayTrainingSection(viewModel: vm, onEditMenu: {
+                    showHomeMenuEditor = true
+                })
                 .padding(.horizontal, horizontalPadding)
 
-                if !premium.isPremium {
+                // 2. 今日の結果（種目ごとの最大値）
+                HomeTodayMaxResultsSection(
+                    records: vm.todayMaxRecords,
+                    weightUnit: weightUnit
+                )
+                .padding(.horizontal, horizontalPadding)
+
+                // 3. 成長の予告 → 統計タブ
+                HomeGrowthTeaserCard(weeklyPRCount: vm.weeklyPRs.count)
+                    .padding(.horizontal, horizontalPadding)
+
+                if (!PremiumService.isPremiumPurchaseOffered || !premium.isPremium),
+                   adConsent.canShowAds {
                     HomeNativeAdCard()
                         .padding(.horizontal, horizontalPadding)
                         .padding(.top, AppTheme.spacingSM)
                 }
             }
             .padding(.top, AppTheme.screenEdgeTopPadding)
-            .padding(.bottom, AppTheme.screenEdgeBottomPadding)
+            .padding(.bottom, AppTheme.screenEdgeBottomPadding + 96)
         }
+    }
+
+    @ViewBuilder
+    private func bottomRecordBar(vm: HomeViewModel) -> some View {
+        let readyCount = vm.exercisesReadyForSimpleCommit().count
+        VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
+            if let simpleSaveError {
+                HStack(spacing: AppTheme.spacingXS) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                    Text(simpleSaveError)
+                }
+                .font(AppTheme.captionTypographyFont)
+                .foregroundStyle(AppTheme.destructive)
+            }
+
+            if readyCount > 0 {
+                Text(String(format: String(localized: "home_ready_count_format"), readyCount))
+                    .font(AppTheme.bodySecondaryFont.weight(.semibold))
+                    .foregroundStyle(AppTheme.primaryText)
+            }
+
+            PrimaryButton(
+                title: String(localized: "home_simple_record_cta"),
+                action: { commitTodaySimpleRecord() },
+                isDisabled: readyCount == 0 || isSavingSimpleRecord
+            )
+        }
+        .padding(.horizontal, horizontalPadding)
+        .padding(.top, AppTheme.spacingMD)
+        .padding(.bottom, AppTheme.spacingSM)
+        .background(.ultraThinMaterial)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(AppTheme.cardBorder)
+                .frame(height: AppTheme.cardStrokeWidth)
+        }
+    }
+
+    private func errorBanner(message: String, retry: @escaping () -> Void) -> some View {
+        HStack(spacing: AppTheme.spacingSM) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(AppTheme.destructive)
+            Text(message)
+                .font(AppTheme.captionTypographyFont)
+                .foregroundStyle(AppTheme.destructive)
+            Spacer()
+            Button(action: retry) {
+                Text(String(localized: "common_retry"))
+                    .font(AppTheme.captionTypographyFont)
+                    .foregroundStyle(AppTheme.accent)
+            }
+        }
+        .padding(AppTheme.spacingMD)
+        .background(AppTheme.destructive.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius, style: .continuous))
+    }
+
+    private var incompleteSessionBanner: some View {
+        VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
+            HStack(alignment: .top, spacing: AppTheme.spacingSM) {
+                Image(systemName: "arrow.clockwise.circle.fill")
+                    .foregroundStyle(AppTheme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "home_incomplete_banner_title"))
+                        .font(AppTheme.bodyTypographyFont.weight(.semibold))
+                        .foregroundStyle(AppTheme.primaryText)
+                    Text(String(localized: "home_incomplete_banner_message"))
+                        .font(AppTheme.captionTypographyFont)
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: AppTheme.spacingSM) {
+                Button {
+                    resumeIncompleteSession()
+                } label: {
+                    Text(String(localized: "home_incomplete_resume"))
+                        .font(AppTheme.captionTypographyFont.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .foregroundStyle(.white)
+                        .background(AppTheme.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                Button {
+                    showDiscardIncompleteConfirm = true
+                } label: {
+                    Text(String(localized: "home_incomplete_discard"))
+                        .font(AppTheme.captionTypographyFont.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .foregroundStyle(AppTheme.destructive)
+                        .background(AppTheme.destructive.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(AppTheme.spacingMD)
+        .background(AppTheme.accentSoft.opacity(0.45))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
+                .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
+        )
+        .accessibilityElement(children: .contain)
+    }
+
+    private func resumeIncompleteSession() {
+        viewModel?.loadRecentSessions()
+        guard let incomplete = viewModel?.incompleteSession,
+              let draft = WorkoutSessionDraft(resuming: incomplete) else {
+            return
+        }
+        sessionFlowRequest = SessionFlowRequest(draft: draft)
     }
 
     private func createViewModelAndLoadIfNeeded() {
         if viewModel == nil {
             let vm = HomeViewModel(
                 workoutRepository: WorkoutRepository(modelContext: modelContext),
-                templateRepository: TemplateRepository(modelContext: modelContext),
-                statsService: WorkoutStatsService(modelContext: modelContext),
                 modelContext: modelContext
             )
             viewModel = vm
@@ -298,77 +281,224 @@ struct HomeView: View {
         } else {
             viewModel?.loadRecentSessions()
         }
-        if openWorkoutAfterOnboarding {
-            sessionFlowRequest = SessionFlowRequest(draft: draftForSessionFlow())
-            openWorkoutAfterOnboarding = false
-        }
-    }
-
-    /// 同一日は1セッションにまとめる（未完了優先 → 当日完了済みを再開して追記）。
-    private func draftForSessionFlow(base: WorkoutSessionDraft = WorkoutSessionDraft()) -> WorkoutSessionDraft {
-        let repo = WorkoutRepository(modelContext: modelContext)
-        do {
-            return try repo.resolveDraftForStartingWorkoutToday(base: base)
-        } catch {
-            return base
-        }
     }
 
     @MainActor
-    private func commitTodaySimpleRecord() async {
-        guard let vm = viewModel else { return }
+    private func commitTodaySimpleRecord() {
+        guard SimpleRecordSaveGate.tryBegin(&isSavingSimpleRecord) else { return }
+        guard let vm = viewModel else {
+            isSavingSimpleRecord = false
+            return
+        }
         let list = vm.exercisesReadyForSimpleCommit()
-        guard !list.isEmpty else { return }
+        guard !list.isEmpty else {
+            isSavingSimpleRecord = false
+            return
+        }
         simpleSaveError = nil
+        saveTodaySimpleRecord(list: list, viewModel: vm)
+        isSavingSimpleRecord = false
+    }
+
+    @MainActor
+    private func saveTodaySimpleRecord(list: [Exercise], viewModel vm: HomeViewModel) {
         do {
+            let saveContext = ModelContext(modelContext.container)
             let session = try SimpleWorkoutSave.commit(
                 exercises: list,
-                weightTextById: vm.weightDraftByExerciseId,
+                metricTextById: vm.metricDraftByExerciseId,
                 displayWeightUnit: weightUnit,
-                modelContext: modelContext
+                modelContext: saveContext
             )
-            vm.clearTodaySelectionAndWeightDrafts()
+            guard session.endedAt != nil else {
+                throw NSError(
+                    domain: "HomeView",
+                    code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: String(localized: "simple_record_error_save_failed")]
+                )
+            }
+            let sessionId = session.id
+            let startedAt = session.startedAt
+            let endedAt = session.endedAt ?? Date()
+            AnalyticsEventService.log(.sessionCompleted(sessionId: sessionId))
+            vm.clearTodaySelectionAfterCommit()
             vm.loadRecentSessions()
             WidgetDataStore.updateFrom(modelContext: modelContext)
-            completedSession = CompletedSessionItem(id: session.id)
             HapticHelper.success()
+            WorkoutFinishInterstitialPolicy.recordIfPersisted(session.endedAt != nil)
+            pendingInterstitialAfterSummary = true
+            Task { @MainActor in
+                if HealthKitSettings.saveWorkoutsEnabled && HealthKitWorkoutService.isHealthDataAvailable {
+                    await HealthKitWorkoutService.shared.saveWorkoutIfEnabled(start: startedAt, end: endedAt)
+                }
+                RetentionNotificationService.scheduleReengagementIfNeeded()
+                requestReviewIfTenthSession()
+                completedSession = CompletedSessionItem(id: sessionId)
+            }
         } catch {
+            pendingInterstitialAfterSummary = false
             simpleSaveError = error.localizedDescription
+            vm.loadRecentSessions()
             HapticHelper.light()
         }
     }
 
+    private func presentPendingInterstitialIfNeeded() {
+        guard pendingInterstitialAfterSummary else { return }
+        pendingInterstitialAfterSummary = false
+        WorkoutFinishInterstitialPresenter.shared.presentAfterSuccessfulSaveIfNeeded()
+    }
+
+    private func requestReviewIfTenthSession() {
+        let key = "kintore.requestedReviewAt10"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let count = (try? WorkoutRepository(modelContext: modelContext).countCompletedSessions()) ?? 0
+        guard count == 10 else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        requestReview()
+    }
 }
 
-private func retentionHintCard(title: String, message: String, systemImage: String) -> some View {
-    HStack(alignment: .top, spacing: AppTheme.spacingSM) {
-        Image(systemName: systemImage)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(AppTheme.accent)
-            .frame(width: 20, height: 20)
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(AppTheme.captionTypographyFont.weight(.semibold))
+// MARK: - 今日の結果
+
+private struct HomeTodayMaxResultsSection: View {
+    let records: [HomeTodayMaxRecord]
+    let weightUnit: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
+            Text(String(localized: "home_today_results_title"))
+                .font(.headline.weight(.semibold))
                 .foregroundStyle(AppTheme.primaryText)
-            Text(message)
-                .font(AppTheme.captionTypographyFont)
-                .foregroundStyle(AppTheme.secondaryText)
-                .lineLimit(3)
-                .minimumScaleFactor(0.9)
+                .accessibilityAddTraits(.isHeader)
+
+            if records.isEmpty {
+                Text(String(localized: "home_today_results_empty"))
+                    .font(AppTheme.bodySecondaryFont)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .padding(.vertical, AppTheme.spacingSM)
+            } else {
+                VStack(spacing: AppTheme.spacingSM) {
+                    ForEach(records) { record in
+                        NavigationLink(value: ExerciseNavTarget(id: record.exerciseId, name: record.exerciseName)) {
+                            resultRow(record)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
         }
-        Spacer(minLength: 0)
     }
-    .padding(.horizontal, AppTheme.spacingMD)
-    .padding(.vertical, AppTheme.spacingSM)
-    .background(AppTheme.memoInputCellFill)
-    .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
-    .overlay(
-        RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-            .stroke(AppTheme.cardBorder.opacity(0.65), lineWidth: AppTheme.cardStrokeWidth)
-    )
+
+    private func resultRow(_ record: HomeTodayMaxRecord) -> some View {
+        HStack(spacing: AppTheme.spacingSM) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(record.exerciseName)
+                    .font(AppTheme.bodyTypographyFont.weight(.semibold))
+                    .foregroundStyle(AppTheme.primaryText)
+                    .lineLimit(1)
+                Text(metricText(for: record))
+                    .font(AppTheme.captionTypographyFont)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            Spacer(minLength: 0)
+            if record.isPersonalBest {
+                Text(String(localized: "home_today_results_pr_badge"))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(AppTheme.accent)
+                    .clipShape(Capsule())
+            }
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.tertiaryText)
+        }
+        .padding(AppTheme.spacingMD)
+        .background(AppTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
+                .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
+        )
+    }
+
+    private func metricText(for record: HomeTodayMaxRecord) -> String {
+        switch record.kind {
+        case .time:
+            let minutes = max(1, Int(round(Double(record.durationSeconds ?? 0) / 60.0)))
+            return String(format: String(localized: "home_today_results_time_format"), minutes)
+        case .strength, .weightedBodyweight, .cardio:
+            let kg = record.maxWeightKg ?? 0
+            let display = weightUnit == "lb" ? AppFormatters.kilogramsToPounds(kg) : kg
+            return String(
+                format: String(localized: "home_today_results_max_format"),
+                AppFormatters.formatWeightNumber(display),
+                weightUnit
+            )
+        }
+    }
+}
+
+// MARK: - 成長の予告
+
+private struct HomeGrowthTeaserCard: View {
+    let weeklyPRCount: Int
+
+    var body: some View {
+        Button {
+            UserDefaults.standard.set(2, forKey: AppDeepLinkHandler.mainTabIndexStorageKey)
+        } label: {
+            HStack(spacing: AppTheme.spacingMD) {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.accentSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "home_growth_teaser_title"))
+                        .font(AppTheme.bodyTypographyFont.weight(.semibold))
+                        .foregroundStyle(AppTheme.primaryText)
+                    Text(teaserSubtitle)
+                        .font(AppTheme.captionTypographyFont)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppTheme.tertiaryText)
+            }
+            .padding(AppTheme.spacingMD)
+            .background(AppTheme.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
+                    .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "home_growth_teaser_a11y"))
+        .accessibilityHint(String(localized: "tab_statistics_a11y_hint"))
+    }
+
+    private var teaserSubtitle: String {
+        if weeklyPRCount > 0 {
+            return String(format: String(localized: "home_growth_teaser_pr_format"), weeklyPRCount)
+        }
+        return String(localized: "home_growth_teaser_empty")
+    }
 }
 
 #Preview {
-    HomeView(openWorkoutAfterOnboarding: .constant(false))
-        .modelContainer(for: [WorkoutSession.self, Exercise.self], inMemory: true)
+    NavigationStack {
+        HomeView()
+    }
+    .modelContainer(for: [
+        WorkoutSession.self, WorkoutExercise.self, WorkoutSet.self,
+        Exercise.self, PersonalRecord.self, UserPreference.self
+    ], inMemory: true)
 }

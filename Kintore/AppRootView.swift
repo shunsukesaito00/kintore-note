@@ -5,26 +5,21 @@ import SwiftUI
 import SwiftData
 
 private let onboardingCompletedKey = "kintore.onboardingCompleted"
-private let openWorkoutAfterOnboardingKey = "kintore.openWorkoutAfterOnboarding"
 
 struct AppRootView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppTheme.appThemeStorageKey) private var appTheme: String = "system"
     @AppStorage(onboardingCompletedKey) private var onboardingCompleted: Bool = false
-    @AppStorage(openWorkoutAfterOnboardingKey) private var openWorkoutAfterOnboarding: Bool = false
-    @AppStorage("kintore.needsRestartForCloudSync") private var needsCloudRestartNotice = false
     @State private var showModelStoreInMemoryAlert = false
-    @State private var showSandboxFallbackAlert = false
-    @State private var showCloudKitLocalFallbackAlert = false
     /// 同一プロセス内でインメモリアラートを繰り返さない（onAppear が複数回でも1回のみ）
     @State private var didPresentModelStoreInMemoryThisSession = false
-    @State private var didPresentSandboxFallbackThisSession = false
 
     var body: some View {
         Group {
             if onboardingCompleted {
-                MainTabView(openWorkoutAfterOnboarding: $openWorkoutAfterOnboarding)
+                MainTabView()
             } else {
                 OnboardingView(
                     onComplete: {
@@ -33,7 +28,6 @@ struct AppRootView: View {
                     },
                     onStartRecording: {
                         AnalyticsEventService.log(.onboardingCompleted)
-                        openWorkoutAfterOnboarding = true
                         onboardingCompleted = true
                     }
                 )
@@ -41,44 +35,25 @@ struct AppRootView: View {
         }
         .animation(AppTheme.animationTabTransition(reduceMotion: reduceMotion), value: onboardingCompleted)
         .preferredColorScheme(colorSchemeFrom(appTheme))
+        .task {
+            await AdConsentManager.shared.gatherConsentIfNeeded()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await AdConsentManager.shared.gatherConsentIfNeeded() }
+        }
         .onAppear {
             if onboardingCompleted { syncThemeFromPreference() }
-            if PremiumService.isCloudSyncRestartPending {
-                needsCloudRestartNotice = true
-            }
             if AppModelBootstrap.usedInMemoryStoreDueToLoadFailure,
                !didPresentModelStoreInMemoryThisSession {
                 showModelStoreInMemoryAlert = true
                 didPresentModelStoreInMemoryThisSession = true
-            } else if ModelContainerFactory.isUsingSandboxFallback,
-                      !didPresentSandboxFallbackThisSession {
-                showSandboxFallbackAlert = true
-                didPresentSandboxFallbackThisSession = true
-            } else if ModelContainerFactory.didFallbackFromCloudKitToLocal {
-                showCloudKitLocalFallbackAlert = true
             }
         }
         .alert(String(localized: "model_store_inmemory_title"), isPresented: $showModelStoreInMemoryAlert) {
             Button(String(localized: "common_ok"), role: .cancel) {}
         } message: {
             Text(String(localized: "model_store_inmemory_message"))
-        }
-        .alert(String(localized: "model_store_sandbox_fallback_title"), isPresented: $showSandboxFallbackAlert) {
-            Button(String(localized: "common_ok"), role: .cancel) {}
-        } message: {
-            Text(String(localized: "model_store_sandbox_fallback_message"))
-        }
-        .alert(String(localized: "model_store_cloud_fallback_title"), isPresented: $showCloudKitLocalFallbackAlert) {
-            Button(String(localized: "common_ok"), role: .cancel) {}
-        } message: {
-            Text(String(localized: "model_store_cloud_fallback_message"))
-        }
-        .alert(String(localized: "icloud_restart_title"), isPresented: $needsCloudRestartNotice) {
-            Button(String(localized: "common_ok")) {
-                PremiumService.acknowledgeCloudSyncRestartPrompt()
-            }
-        } message: {
-            Text(String(localized: "icloud_restart_message"))
         }
     }
 

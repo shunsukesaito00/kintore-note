@@ -9,8 +9,6 @@ final class SessionDetailViewModel {
         sessionId: UUID(),
         durationSeconds: nil,
         exerciseCount: 0,
-        setCount: 0,
-        repCount: 0,
         totalVolume: 0
     )
     /// このセッション中に更新された PR（表示用）

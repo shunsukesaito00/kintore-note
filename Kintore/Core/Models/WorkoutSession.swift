@@ -10,6 +10,8 @@ final class WorkoutSession {
     var endedAt: Date?
     var durationSeconds: Int?
     var createdAt: Date
+    /// `WorkoutRecordKind` の rawValue。nil は識別できない既存記録。軽量移行のため Optional。
+    var recordKindRaw: String?
 
     var template: WorkoutTemplate?
 
@@ -22,6 +24,7 @@ final class WorkoutSession {
         endedAt: Date? = nil,
         durationSeconds: Int? = nil,
         createdAt: Date = Date(),
+        recordKindRaw: String? = nil,
         template: WorkoutTemplate? = nil
     ) {
         self.id = id
@@ -29,6 +32,7 @@ final class WorkoutSession {
         self.endedAt = endedAt
         self.durationSeconds = durationSeconds
         self.createdAt = createdAt
+        self.recordKindRaw = recordKindRaw
         self.template = template
     }
 }

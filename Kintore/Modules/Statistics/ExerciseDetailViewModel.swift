@@ -13,10 +13,8 @@ final class ExerciseDetailViewModel {
     var kpi = ExerciseKpiDTO(
         recentDate: nil,
         recentWeight: 0,
-        recentReps: 0,
         recentVolume: 0,
         maxWeight: 0,
-        maxReps: 0,
         maxSessionVolume: 0,
         executionCount: 0,
         recentLongestDurationSeconds: 0,

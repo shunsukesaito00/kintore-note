@@ -40,6 +40,11 @@ struct SectionCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius)
                     .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius)
+                    .fill(.white.opacity(useElevatedSurface ? 0.0 : 0.06))
+                    .blendMode(.plusLighter)
+            )
             .shadow(
                 color: .black.opacity(AppTheme.cardShadowOpacity),
                 radius: AppTheme.cardShadowRadius,

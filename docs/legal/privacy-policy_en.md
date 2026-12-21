@@ -49,10 +49,12 @@ This policy describes how the mobile application "Rakuraku Kintore Log" (Japanes
   - Coarse location, including location inferred from IP address
   - Advertising data and product interaction data
   - Device ID, such as the advertising identifier or other app- or developer-scoped identifiers
-- The App does not request App Tracking Transparency permission and does not access the advertising identifier (IDFA)
-- Ad requests disable personalized ads and Publisher first-party ID
-- The Google Mobile Ads SDK privacy manifest still declares Device ID as linked and used for tracking. While that declaration remains, this policy does not claim that tracking never occurs
-- The current build does not present a UMP consent message for the EEA / UK
+- At launch, the App uses Google’s User Messaging Platform to collect consent where required. If ads cannot be requested, ads are not shown and logging still works
+- The App requests App Tracking Transparency permission. Allowing tracking is not required to use the App
+- Only if tracking is allowed, personalized ads and Publisher first-party ID are enabled
+- If tracking is denied, restricted, or not determined, the App does not track and disables personalized ads and Publisher first-party ID. Ads may still appear if consent allows ad requests
+- The Google Mobile Ads SDK privacy manifest declares Device ID as linked and used for tracking
+- Settings can reopen consent choices and the iOS tracking setting
 - See [Google Privacy Policy](https://policies.google.com/privacy) and [AdMob data disclosure](https://developers.google.com/admob/ios/privacy/data-disclosure)
 
 ### 2.8 Export and deletion
@@ -66,7 +68,7 @@ This policy describes how the mobile application "Rakuraku Kintore Log" (Japanes
 - Providing max-weight logging, history, statistics, sharing, and CSV export
 - Improving display and investigating issues
 - Optional Health writes and notifications when enabled by the user
-- Showing ads
+- Showing ads. Tracking occurs only if the user allows it
 - Legal compliance
 
 ## 4. Retention and deletion
@@ -87,7 +89,8 @@ This policy describes how the mobile application "Rakuraku Kintore Log" (Japanes
 
 ## 7. User rights
 
-- Health and notification permissions can be managed in iOS Settings
+- Health, notification, and tracking permissions can be managed in iOS Settings
+- Ad consent can be reviewed from Settings when the consent form requires it
 - Correction and deletion of training records depend on in-app features and CSV export
 - Privacy questions may be sent to the contact above, within reasonable bounds
 

@@ -6,8 +6,6 @@ import StoreKit
 
 private let premiumProductId = "com.shunsukesaito.kintore.premium"
 private let isPremiumUserDefaultsKey = "kintore.isPremium"
-/// プレミアム昇格後、SwiftData の iCloud ストアを使うには再起動が必要。`true` のとき案内アラートを出す。
-private let needsRestartForCloudSyncKey = "kintore.needsRestartForCloudSync"
 
 @MainActor
 @Observable
@@ -88,13 +86,7 @@ final class PremiumService {
                 switch verification {
                 case .verified(let tx):
                     await tx.finish()
-                    let wasPremium = await MainActor.run { self.isPremium }
                     await refresh()
-                    await MainActor.run {
-                        if self.isPremium && !wasPremium {
-                            UserDefaults.standard.set(true, forKey: needsRestartForCloudSyncKey)
-                        }
-                    }
                     AnalyticsEventService.log(.premiumPurchased)
                 case .unverified:
                     await MainActor.run { errorMessage = "購入の検証に失敗しました" }
@@ -114,24 +106,8 @@ final class PremiumService {
     /// 復元
     func restore() async {
         guard Self.isPremiumPurchaseOffered else { return }
-        let wasPremium = await MainActor.run { self.isPremium }
         await MainActor.run { errorMessage = nil }
         await refresh()
-        await MainActor.run {
-            if self.isPremium && !wasPremium {
-                UserDefaults.standard.set(true, forKey: needsRestartForCloudSyncKey)
-            }
-        }
-    }
-
-    /// iCloud 同期ストアへの切り替え案内をまだ出すべきか（購入直後に `true`）。
-    static var isCloudSyncRestartPending: Bool {
-        UserDefaults.standard.bool(forKey: needsRestartForCloudSyncKey)
-    }
-
-    /// 再起動案内アラートを閉じたときに呼ぶ。
-    static func acknowledgeCloudSyncRestartPrompt() {
-        UserDefaults.standard.set(false, forKey: needsRestartForCloudSyncKey)
     }
 
     /// 起動時にキャッシュを読む用（同期的にコンテナ判定に使う）

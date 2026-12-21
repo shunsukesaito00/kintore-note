@@ -26,8 +26,6 @@ struct SessionReviewContentView: View {
                                     MetricChip(text: AppFormatters.formatDuration(seconds: d))
                                 }
                                 MetricChip(text: "\(summary.exerciseCount)\(String(localized: "unit_exercises"))")
-                                MetricChip(text: "\(summary.setCount)\(String(localized: "unit_sets"))")
-                                MetricChip(text: "\(summary.repCount)\(String(localized: "unit_reps_long"))")
                                 MetricChip(text: "\(AppFormatters.formatWeightNumber(summary.totalVolume))\(weightUnit) \(String(localized: "unit_lifted"))")
                             }
                         }
@@ -114,7 +112,7 @@ struct SessionReviewExerciseBlockView: View {
     }
 
     private func totalVolume(_ workoutExercise: WorkoutExercise) -> Double {
-        workoutExercise.sets.reduce(0.0) { $0 + VolumeCalculator.volume(weight: $1.weight, reps: $1.reps) }
+        workoutExercise.sets.reduce(0.0) { $0 + max(0, $1.weight ?? 0) }
     }
 }
 
@@ -151,7 +149,9 @@ private struct SessionReviewSetRowView: View {
                     treadmillDetailColumns
                 } else {
                     firstDetailColumn
-                    secondDetailColumn
+                    if exerciseKind == .cardio {
+                        secondDetailColumn
+                    }
                 }
             }
             if let note = set.setNote, !note.isEmpty {
@@ -237,18 +237,12 @@ private struct SessionReviewSetRowView: View {
     private var secondDetailColumn: some View {
         switch exerciseKind {
         case .strength, .weightedBodyweight:
-            Text("\(set.reps ?? 0)")
-                .font(AppTheme.repsDisplayPrimaryFont)
-                .foregroundStyle(AppTheme.primaryText)
-                .frame(width: AppTheme.setTableRepsColumnWidth, alignment: .center)
+            EmptyView()
         case .time:
-            Text("—")
-                .font(AppTheme.repsDisplayPrimaryFont)
-                .foregroundStyle(AppTheme.tertiaryText)
-                .frame(width: AppTheme.setTableRepsColumnWidth, alignment: .center)
+            EmptyView()
         case .cardio:
             Text(set.durationSeconds.map { "\($0)" } ?? "—")
-                .font(AppTheme.repsDisplayPrimaryFont)
+                .font(AppTheme.secondaryMetricDisplayFont)
                 .foregroundStyle(AppTheme.primaryText)
                 .frame(width: AppTheme.setTableRepsColumnWidth, alignment: .center)
         }

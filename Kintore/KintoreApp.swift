@@ -4,7 +4,6 @@
 import SwiftUI
 import SwiftData
 #if os(iOS)
-import GoogleMobileAds
 #endif
 
 private let usedInMemoryStoreUserDefaultsKey = "kintore.bootstrap.inMemoryStoreDueToLoadFailure"
@@ -60,6 +59,8 @@ struct KintoreApp: App {
 
     #if os(iOS)
     private func performIOSStartupSideEffects(modelContext: ModelContext) {
+        UserDefaults.standard.set("kg", forKey: AppTheme.weightUnitStorageKey)
+        try? SettingsRepository(modelContext: modelContext).updateWeightUnit("kg")
         let isFirstLaunch = !UserDefaults.standard.bool(forKey: "kintore.hasLaunchedBefore")
         if isFirstLaunch { UserDefaults.standard.set(true, forKey: "kintore.hasLaunchedBefore") }
         AnalyticsEventService.log(.appLaunch(isFirstLaunch: isFirstLaunch))
@@ -68,7 +69,7 @@ struct KintoreApp: App {
         Task {
             await PremiumService.shared.refresh()
         }
-        MobileAds.shared.start(completionHandler: nil)
+        // 広告 SDK は UMP / ATT のあと AdConsentManager が初期化する。
     }
     #endif
 

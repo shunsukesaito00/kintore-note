@@ -87,6 +87,24 @@ enum DefaultExercisesSeed {
         ExerciseRow(name: "ロシアンツイスト", bodyPart: "体幹", equipment: "自重", defaultRestSeconds: 45),
         ExerciseRow(name: "アブローラー", bodyPart: "体幹", equipment: "自重", defaultRestSeconds: 60, searchKeywords: "腹筋ローラー"),
 
+        // MARK: その他（時間記録）
+        ExerciseRow(
+            name: "ランニング",
+            bodyPart: "その他",
+            equipment: "",
+            defaultRestSeconds: 0,
+            exerciseKind: .time,
+            searchKeywords: "ジョギング,run"
+        ),
+        ExerciseRow(
+            name: "ウォーキング",
+            bodyPart: "その他",
+            equipment: "",
+            defaultRestSeconds: 0,
+            exerciseKind: .time,
+            searchKeywords: "散歩,walk"
+        ),
+
         // MARK: 有酸素（距離＋時間の汎用。トレッドのランニング等は `TreadmillCardioExercisesSeed` で別途）
         ExerciseRow(
             name: "エアロバイク",

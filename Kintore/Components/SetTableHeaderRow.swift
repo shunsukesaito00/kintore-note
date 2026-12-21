@@ -176,14 +176,14 @@ struct SetTableHeaderRow: View {
     private var column2Title: String {
         if memoStyleHeaders {
             switch exerciseKind {
-            case .strength, .weightedBodyweight: return String(localized: "set_header_reps")
+            case .strength, .weightedBodyweight: return ""
             case .time: return ""
             case .cardio: return String(localized: "set_header_seconds")
             }
         }
         switch exerciseKind {
         case .strength, .weightedBodyweight:
-            return String(localized: "set_header_reps")
+            return ""
         case .time: return ""
         case .cardio: return String(localized: "set_header_seconds")
         }

@@ -9,7 +9,7 @@ enum ModernChartStyle {
         StrokeStyle(lineWidth: lineStrokeWidth, lineCap: .round, lineJoin: .round)
     }
 
-    /// ライン下のグラデーション塗り（ヘルスケア系アプリ寄せのソフトフィル）
+    /// ライン下のグラデーション塗り（軽い奥行きを出すソフトフィル）
     static func lineAreaGradient(for accent: Color) -> LinearGradient {
         LinearGradient(
             colors: [accent.opacity(0.26), accent.opacity(0.03)],

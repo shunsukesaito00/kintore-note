@@ -42,7 +42,6 @@ enum SetTypeTag: String, CaseIterable {
 struct WorkoutSetDraft: Identifiable {
     var id: UUID
     var weight: Double?
-    var reps: Int?
     var durationSeconds: Int?
     var distanceMeters: Double?
     var inclinePercent: Double?
@@ -61,7 +60,6 @@ struct WorkoutSetDraft: Identifiable {
     init(
         id: UUID = UUID(),
         weight: Double? = nil,
-        reps: Int? = nil,
         durationSeconds: Int? = nil,
         distanceMeters: Double? = nil,
         inclinePercent: Double? = nil,
@@ -76,7 +74,6 @@ struct WorkoutSetDraft: Identifiable {
     ) {
         self.id = id
         self.weight = weight
-        self.reps = reps
         self.durationSeconds = durationSeconds
         self.distanceMeters = distanceMeters
         self.inclinePercent = inclinePercent

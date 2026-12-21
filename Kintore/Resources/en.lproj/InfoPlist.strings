@@ -1,2 +1,4 @@
 /* HealthKit permission dialog (English) */
 "NSHealthUpdateUsageDescription" = "Saves completed workouts to Apple Health when you enable the option in Settings.";
+"NSHealthShareUsageDescription" = "This app does not read Apple Health data. It writes completed workouts only when you enable saving in Settings.";
+"NSUserTrackingUsageDescription" = "If you allow tracking, this identifier is used to show more relevant ads. You can keep using the app if you decline.";

@@ -1,5 +1,5 @@
 // File: Modules/Workout/WorkoutExerciseEditorBlock.swift
-// 1 種目分の記録 UI（WorkoutRecordView / WorkoutSessionFlowView で共有）
+// 1 種目分の記録 UI（WorkoutSessionFlowView で使用）
 
 import SwiftUI
 
@@ -164,16 +164,8 @@ struct WorkoutExerciseEditorBlock: View {
                         showSetMetaColumns: showMetaColumns,
                         memoActionClusterWidth: memoActionW
                     )
-                    ForEach(Array(exerciseDraft.sets.enumerated()), id: \.element.id) { setIndex, _ in
-                        setRowView(setIndex: setIndex)
-                            .contextMenu {
-                                Button(String(localized: "workout_delete_set"), role: .destructive) {
-                                    viewModel.removeSets(exerciseIndex: exerciseIndex, at: IndexSet(integer: setIndex))
-                                }
-                            }
-                        if setIndex < exerciseDraft.sets.count - 1 {
-                            MemoFlowHairlineDivider()
-                        }
+                    if !exerciseDraft.sets.isEmpty {
+                        setRowView(setIndex: 0)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -184,16 +176,8 @@ struct WorkoutExerciseEditorBlock: View {
                     memoStyleHeaders: false,
                     cardioInputStyle: exerciseDraft.cardioInputStyle
                 )
-                ForEach(Array(exerciseDraft.sets.enumerated()), id: \.element.id) { setIndex, _ in
-                    setRowView(setIndex: setIndex)
-                        .contextMenu {
-                            Button(String(localized: "workout_delete_set"), role: .destructive) {
-                                viewModel.removeSets(exerciseIndex: exerciseIndex, at: IndexSet(integer: setIndex))
-                            }
-                        }
-                    if setIndex < exerciseDraft.sets.count - 1 {
-                        Divider()
-                    }
+                if !exerciseDraft.sets.isEmpty {
+                    setRowView(setIndex: 0)
                 }
             }
 
@@ -202,41 +186,6 @@ struct WorkoutExerciseEditorBlock: View {
             } else {
                 Divider()
             }
-
-            Button {
-                HapticHelper.light()
-                viewModel.addSet(exerciseIndex: exerciseIndex)
-            } label: {
-                if useMemoSessionChrome {
-                    HStack(spacing: AppTheme.spacingSM) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.accent)
-                        Text(String(localized: "workout_add_set"))
-                            .font(AppTheme.captionTypographyFont.weight(.semibold))
-                            .foregroundStyle(AppTheme.accent)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, AppTheme.spacingSM)
-                    .frame(height: AppTheme.memoStrengthRowMinHeight)
-                    .frame(maxWidth: .infinity)
-                    .background(AppTheme.accentSoft)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                } else {
-                    HStack(spacing: 8) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                        Text(String(localized: "workout_add_set"))
-                            .font(AppTheme.bodySemiboldFont)
-                    }
-                    .foregroundStyle(AppTheme.accent)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 46)
-                    .contentShape(Rectangle())
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "workout_add_set"))
         }
     }
 
@@ -245,7 +194,7 @@ struct WorkoutExerciseEditorBlock: View {
             exerciseKind: viewModel.exerciseKind(at: exerciseIndex),
             orderIndex: setIndex,
             weight: primaryFieldBinding(setIndex: setIndex),
-            reps: secondaryFieldBinding(setIndex: setIndex),
+            secondaryValue: secondaryFieldBinding(setIndex: setIndex),
             setType: Binding(
                 get: { viewModel.setTypeString(exerciseIndex: exerciseIndex, setIndex: setIndex) },
                 set: { viewModel.setSetType(exerciseIndex: exerciseIndex, setIndex: setIndex, $0) }
@@ -443,7 +392,7 @@ struct WorkoutExerciseEditorBlock: View {
             get: {
                 switch kind {
                 case .strength, .weightedBodyweight:
-                    return viewModel.repsString(exerciseIndex: exerciseIndex, setIndex: setIndex)
+                    return ""
                 case .time:
                     return ""
                 case .cardio:
@@ -456,7 +405,7 @@ struct WorkoutExerciseEditorBlock: View {
             set: { s in
                 switch kind {
                 case .strength, .weightedBodyweight:
-                    viewModel.setReps(exerciseIndex: exerciseIndex, setIndex: setIndex, s)
+                    _ = s
                 case .time:
                     break
                 case .cardio:

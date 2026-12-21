@@ -45,7 +45,6 @@ extension WorkoutSessionDraft {
                 return WorkoutSetDraft(
                     id: UUID(),
                     weight: s.weight,
-                    reps: s.reps,
                     durationSeconds: s.durationSeconds,
                     distanceMeters: s.distanceMeters,
                     inclinePercent: s.inclinePercent,
@@ -84,9 +83,19 @@ extension WorkoutSessionDraft {
         )
     }
 
+    /// 同日の完了済みセッションを、永続化せずに追記用ドラフトへ写す。
+    init?(copyingCompleted session: WorkoutSession) {
+        guard session.endedAt != nil else { return nil }
+        self.init(restoring: session)
+    }
+
     /// 未完了セッション（`endedAt == nil`）からドラフトを復元する。
     init?(resuming session: WorkoutSession) {
         guard session.endedAt == nil else { return nil }
+        self.init(restoring: session)
+    }
+
+    private init(restoring session: WorkoutSession) {
         let sorted = session.workoutExercises.sorted { $0.orderIndex < $1.orderIndex }
         var drafts: [WorkoutExerciseDraft] = []
         var order = 0
@@ -98,7 +107,6 @@ extension WorkoutSessionDraft {
                 return WorkoutSetDraft(
                     id: s.id,
                     weight: s.weight,
-                    reps: s.reps,
                     durationSeconds: s.durationSeconds,
                     distanceMeters: s.distanceMeters,
                     inclinePercent: s.inclinePercent,

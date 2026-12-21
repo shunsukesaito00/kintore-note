@@ -46,7 +46,7 @@ enum WidgetDataStore {
         let prs = (try? prService.fetchRecentPRs(limit: 1)) ?? []
         let latestPR: String? = prs.first.flatMap { pr in
             guard let ex = try? exRepo.fetchExercise(by: pr.exerciseId) else { return nil }
-            return "\(ex.name) \(Int(pr.weight))\(unit)×\(pr.reps)"
+            return "\(ex.name) \(Int(pr.weight))\(unit)"
         }
         update(weekCount: weekCount, latestPR: latestPR, streakWeeks: streakWeeks)
         RetentionNotificationService.syncWeeklySummarySchedule(modelContext: modelContext)

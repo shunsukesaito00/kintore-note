@@ -263,9 +263,6 @@ private struct ExerciseEditView: View {
     @State private var exerciseKind: ExerciseKind = .strength
     @State private var bodyPart: String = "胸"
     @State private var equipment: String = ""
-    @State private var defaultRestSeconds: Int = 90
-    /// 0 = 未設定（記録時は 60 秒フォールバック）
-    @State private var warmupRestPick: Int = 0
     @State private var isFavorite: Bool = false
 
     var body: some View {
@@ -302,26 +299,6 @@ private struct ExerciseEditView: View {
                     TextField(String(localized: "create_exercise_equipment"), text: $equipment)
                 }
                 Section {
-                    Picker(String(localized: "settings_rest_default"), selection: $defaultRestSeconds) {
-                        Text(String(localized: "settings_rest_60s")).tag(60)
-                        Text(String(localized: "settings_rest_90s")).tag(90)
-                        Text(String(localized: "settings_rest_120s")).tag(120)
-                        Text(String(localized: "settings_rest_180s")).tag(180)
-                    }
-                }
-                Section {
-                    Picker(String(localized: "exercise_edit_warmup_rest"), selection: $warmupRestPick) {
-                        Text(String(localized: "exercise_edit_warmup_rest_auto")).tag(0)
-                        Text(String(localized: "settings_rest_60s")).tag(60)
-                        Text(String(localized: "settings_rest_90s")).tag(90)
-                        Text(String(localized: "settings_rest_120s")).tag(120)
-                        Text(String(localized: "settings_rest_180s")).tag(180)
-                    }
-                } footer: {
-                    Text(String(localized: "exercise_edit_warmup_rest_footer"))
-                        .font(AppTheme.captionTypographyFont)
-                }
-                Section {
                     Toggle(String(localized: "exercise_edit_favorite"), isOn: $isFavorite)
                 }
             }
@@ -348,8 +325,6 @@ private struct ExerciseEditView: View {
                 exerciseKind = ExerciseKind(stored: exercise.exerciseKind)
                 bodyPart = exercise.bodyPartTag.isEmpty ? "胸" : exercise.bodyPartTag
                 equipment = exercise.equipmentTag
-                defaultRestSeconds = exercise.defaultRestSeconds ?? 90
-                warmupRestPick = exercise.defaultRestSecondsWarmUp ?? 0
                 isFavorite = exercise.isFavorite
             }
         }
@@ -368,8 +343,6 @@ private struct ExerciseEditView: View {
         }
         exercise.bodyPartTag = bodyPart
         exercise.equipmentTag = equipment.trimmingCharacters(in: .whitespacesAndNewlines)
-        exercise.defaultRestSeconds = defaultRestSeconds
-        exercise.defaultRestSecondsWarmUp = warmupRestPick == 0 ? nil : warmupRestPick
         exercise.isFavorite = isFavorite
         try? ExerciseRepository(modelContext: modelContext).updateExercise(exercise)
     }

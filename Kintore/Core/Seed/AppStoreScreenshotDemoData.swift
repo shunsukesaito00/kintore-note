@@ -37,7 +37,6 @@ enum AppStoreScreenshotDemoData {
     private struct PRBackup: Codable {
         var id: UUID
         var weight: Double
-        var reps: Int
         var volume: Double
         var achievedAt: Date
     }
@@ -64,7 +63,6 @@ enum AppStoreScreenshotDemoData {
                     id: backup.id,
                     exerciseId: eid,
                     weight: backup.weight,
-                    reps: backup.reps,
                     volume: backup.volume,
                     achievedAt: backup.achievedAt
                 )

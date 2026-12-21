@@ -17,20 +17,17 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
-    @State private var defaultRestSeconds: Int = 90
     @State private var weightUnit: String = "kg"
     @State private var themeRaw: String = "system"
     @State private var weeklyWorkoutGoalSessions: Int = 0
     @State private var monthlyWorkoutGoalSessions: Int = 0
+    @State private var showWeeklyGoalSheet = false
     @State private var showMonthlyGoalSheet = false
-    @State private var showDetailedWorkout = false
     @State private var loaded = false
     @State private var sessionCount: Int = 0
-    @State private var setCount: Int = 0
     @State private var exportFileURL: URL?
     @State private var showWorkoutRangeExportSheet = false
     @AppStorage(AppTheme.appThemeStorageKey) private var appTheme: String = "system"
-    @AppStorage(AppTheme.autoStartRestOnSetCompleteKey) private var autoStartRestOnSetComplete = true
     @AppStorage(HealthKitSettings.saveWorkoutsKey) private var saveWorkoutsToHealth = false
     private let premium = PremiumService.shared
     @State private var healthKitFooterTick = 0
@@ -40,6 +37,8 @@ struct SettingsView: View {
     @State private var suppressNotificationToggleHandlers = false
     @State private var showEraseStoreConfirm = false
     @State private var showEraseScheduledAlert = false
+    @State private var sampleSeedNotice: String?
+    @ObservedObject private var adConsent = AdConsentManager.shared
 
     var body: some View {
         Form {
@@ -89,19 +88,11 @@ struct SettingsView: View {
             }
 
             Section {
-                Picker(String(localized: "settings_rest_default"), selection: $defaultRestSeconds) {
-                    Text(String(localized: "settings_rest_60s")).tag(60)
-                    Text(String(localized: "settings_rest_90s")).tag(90)
-                    Text(String(localized: "settings_rest_120s")).tag(120)
-                    Text(String(localized: "settings_rest_180s")).tag(180)
-                }
-                Toggle(String(localized: "settings_auto_start_rest"), isOn: $autoStartRestOnSetComplete)
-                Picker(String(localized: "settings_picker_weight_unit"), selection: $weightUnit) {
-                    Text(String(localized: "weight_unit_symbol_kg")).tag("kg")
-                    Text(String(localized: "weight_unit_symbol_lb")).tag("lb")
-                }
-                .onChange(of: weightUnit) { _, newValue in
-                    saveWeightUnit(newValue)
+                HStack {
+                    Text(String(localized: "settings_picker_weight_unit"))
+                    Spacer()
+                    Text(String(localized: "weight_unit_symbol_kg"))
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
                 Toggle(
                     String(localized: "settings_weekly_workout_goal"),
@@ -114,6 +105,21 @@ struct SettingsView: View {
                         }
                     )
                 )
+                if weeklyWorkoutGoalSessions > 0 {
+                    Button {
+                        showWeeklyGoalSheet = true
+                    } label: {
+                        HStack {
+                            Text(String(localized: "settings_weekly_workout_goal_edit"))
+                            Spacer()
+                            Text("\(weeklyWorkoutGoalSessions)")
+                                .foregroundStyle(AppTheme.secondaryText)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AppTheme.tertiaryText)
+                        }
+                    }
+                }
                 Toggle(
                     String(localized: "settings_monthly_workout_goal"),
                     isOn: Binding(
@@ -140,14 +146,6 @@ struct SettingsView: View {
                         }
                     }
                 }
-                NavigationLink(destination: PlateCalculatorView()) {
-                    Label(String(localized: "settings_plate_calculator"), systemImage: "scalemass")
-                }
-                .accessibilityHint(String(localized: "settings_a11y_plate_calculator_hint"))
-                NavigationLink(destination: BodyMetricsView()) {
-                    Label(String(localized: "settings_body_metrics"), systemImage: "figure.stand")
-                }
-                .accessibilityHint(String(localized: "settings_a11y_body_metrics_hint"))
                 NavigationLink(destination: MemoJournalView()) {
                     Label(String(localized: "settings_memo_journal"), systemImage: "note.text")
                 }
@@ -185,7 +183,7 @@ struct SettingsView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(WatchSettingsHelper.footerText)
-                    Text(String(localized: "settings_watch_detail_bullets"))
+                    Text(String(localized: "settings_watch_max_record_note"))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 .font(AppTheme.captionTypographyFont)
@@ -239,36 +237,18 @@ struct SettingsView: View {
                 }
                 .accessibilityLabel(String(localized: "settings_exercise_list"))
                 .accessibilityHint(String(localized: "settings_a11y_exercise_list_hint"))
-                NavigationLink(destination: RoutineListView()) {
-                    Label(String(localized: "settings_routine_management"), systemImage: "square.stack.3d.up")
-                }
-                .accessibilityLabel(String(localized: "settings_routine_management"))
-                .accessibilityHint(String(localized: "settings_a11y_routine_management_hint"))
             } header: {
                 Text(String(localized: "settings_section_management"))
             }
 
             Section {
-                Button {
-                    showDetailedWorkout = true
-                } label: {
-                    Label(String(localized: "settings_detailed_workout_entry"), systemImage: "list.clipboard")
-                }
-                .accessibilityHint(String(localized: "settings_detailed_workout_a11y_hint"))
-            } header: {
-                Text(String(localized: "settings_section_optional_logging"))
-            } footer: {
-                Text(String(localized: "settings_detailed_workout_footer"))
-            }
-
-            Section {
-                Label(String(localized: "settings_icloud_backup"), systemImage: "icloud.fill")
+                Label(String(localized: "settings_local_storage"), systemImage: "internaldrive.fill")
                     .foregroundStyle(AppTheme.accent)
-                    .accessibilityLabel(String(localized: "settings_icloud_backup"))
+                    .accessibilityLabel(String(localized: "settings_local_storage"))
                 HStack {
                     Text(String(localized: "settings_data_records"))
                     Spacer()
-                    Text(String(format: String(localized: "settings_data_record_summary"), sessionCount, setCount))
+                    Text("\(sessionCount)")
                         .foregroundStyle(.secondary)
                 }
                 Button {
@@ -281,10 +261,39 @@ struct SettingsView: View {
                 } label: {
                     Label(String(localized: "settings_csv_export_range"), systemImage: "calendar.badge.clock")
                 }
+                #if DEBUG
+                Button {
+                    injectOverviewSampleData()
+                } label: {
+                    Label("成長記録確認用サンプルを追加", systemImage: "chart.bar.doc.horizontal")
+                }
+                #endif
             } header: {
                 Text(String(localized: "settings_section_data"))
             } footer: {
                 dataSectionFooter
+            }
+
+            Section {
+                if adConsent.isPrivacyOptionsRequired {
+                    Button {
+                        Task { await AdConsentManager.shared.presentPrivacyOptions() }
+                    } label: {
+                        Label(String(localized: "settings_privacy_options"), systemImage: "hand.raised")
+                    }
+                }
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                } label: {
+                    Label(String(localized: "settings_tracking_open_system_settings"), systemImage: "gear")
+                }
+            } header: {
+                Text(String(localized: "settings_section_privacy"))
+            } footer: {
+                Text(String(localized: "settings_privacy_footer"))
+                    .font(AppTheme.captionTypographyFont)
             }
 
             Section {
@@ -317,42 +326,16 @@ struct SettingsView: View {
                         .foregroundStyle(.orange)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if let err = ModelContainerFactory.lastOpenFailureSummary, !err.isEmpty {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
-                        Text(String(localized: "settings_model_store_last_error_title"))
-                            .font(AppTheme.captionTypographyFont)
-                            .foregroundStyle(AppTheme.secondaryText)
-                        Text(err)
-                            .font(.system(.caption2, design: .monospaced))
-                            .foregroundStyle(AppTheme.destructive)
-                            .textSelection(.enabled)
-                        if ModelContainerFactory.lastOpenFailureLooksLikeMigrationIssue {
-                            Text(String(localized: "settings_model_store_migration_hint"))
-                                .font(AppTheme.captionTypographyFont)
-                                .foregroundStyle(AppTheme.secondaryText)
-                        }
-                        Button {
-                            UIPasteboard.general.string = err
-                        } label: {
-                            Label(String(localized: "settings_model_store_copy_error"), systemImage: "doc.on.doc")
-                        }
+                if ModelContainerFactory.isUsingSandboxFallback || ModelContainerFactory.isPendingPersistentStoreErase {
+                    Button(role: .destructive) {
+                        showEraseStoreConfirm = true
+                    } label: {
+                        Label(String(localized: "settings_model_store_erase_button"), systemImage: "trash")
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .disabled(ModelContainerFactory.isPendingPersistentStoreErase)
                 }
-                Button(role: .destructive) {
-                    showEraseStoreConfirm = true
-                } label: {
-                    Label(String(localized: "settings_model_store_erase_button"), systemImage: "trash")
-                }
-                .disabled(ModelContainerFactory.isPendingPersistentStoreErase)
             } header: {
                 Text(String(localized: "settings_about_section_title"))
-            } footer: {
-                if let err = ModelContainerFactory.lastOpenFailureSummary, !err.isEmpty {
-                    Text(String(localized: "settings_model_store_last_error_footer"))
-                        .font(AppTheme.captionTypographyFont)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
             }
         }
         .scrollContentBackground(.hidden)
@@ -379,15 +362,19 @@ struct SettingsView: View {
             syncNotificationToggleStatesFromService()
             Task { await refreshNotificationAuthorizationStatus() }
         }
-        .onChange(of: defaultRestSeconds) { _, newValue in
-            saveRestSeconds(newValue)
-        }
         .sheet(item: Binding(get: { exportFileURL.map { IdentifiableURL(url: $0) } }, set: { exportFileURL = $0?.url })) { identifiable in
             ShareSheet(activityItems: [identifiable.url], onDismiss: { exportFileURL = nil })
         }
         .sheet(isPresented: $showWorkoutRangeExportSheet) {
             CSVWorkoutRangeExportSheet(weightUnit: weightUnit) { url in
                 exportFileURL = url
+            }
+            .environment(\.modelContext, modelContext)
+            .standardSheetChrome()
+        }
+        .sheet(isPresented: $showWeeklyGoalSheet) {
+            WeeklyGoalEditorSheet(initialGoal: weeklyWorkoutGoalSessions) {
+                loadPreference()
             }
             .environment(\.modelContext, modelContext)
             .standardSheetChrome()
@@ -417,19 +404,13 @@ struct SettingsView: View {
         } message: {
             Text(String(localized: "settings_model_store_erase_scheduled_message"))
         }
-        .fullScreenCover(isPresented: $showDetailedWorkout) {
-            WorkoutStartView(
-                initialTemplate: nil,
-                onDismiss: {
-                    showDetailedWorkout = false
-                    refreshDataCount()
-                },
-                onSessionCompleted: { _ in
-                    showDetailedWorkout = false
-                    refreshDataCount()
-                }
-            )
-            .environment(\.modelContext, modelContext)
+        .alert("サンプルデータ", isPresented: Binding(
+            get: { sampleSeedNotice != nil },
+            set: { if !$0 { sampleSeedNotice = nil } }
+        )) {
+            Button(String(localized: "common_ok"), role: .cancel) {}
+        } message: {
+            Text(sampleSeedNotice ?? "")
         }
     }
 
@@ -566,19 +547,7 @@ struct SettingsView: View {
     private var dataSectionFooter: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "settings_data_footer_offline_core"))
-            if PremiumService.isCloudSyncRestartPending {
-                Text(String(localized: "settings_icloud_restart_notice"))
-                    .foregroundStyle(AppTheme.accent)
-            }
             Text(String(localized: "settings_data_footer_export_info"))
-            Text(String(localized: "settings_data_footer_icloud_sync"))
-                .foregroundStyle(AppTheme.secondaryText)
-            Text(String(localized: "settings_data_footer_icloud_first_sync"))
-                .foregroundStyle(AppTheme.secondaryText)
-            Text(String(localized: "settings_data_footer_icloud_network"))
-                .foregroundStyle(AppTheme.secondaryText)
-            Text(String(localized: "settings_data_footer_conflict"))
-                .foregroundStyle(AppTheme.secondaryText)
         }
         .font(AppTheme.captionTypographyFont)
     }
@@ -587,22 +556,23 @@ struct SettingsView: View {
         let repo = SettingsRepository(modelContext: modelContext)
         try? repo.createDefaultIfNeeded()
         guard let pref = try? repo.fetchUserPreference() else { return }
-        defaultRestSeconds = pref.defaultRestSeconds
-        weightUnit = pref.weightUnit
+        weightUnit = "kg"
         themeRaw = pref.theme
         weeklyWorkoutGoalSessions = pref.weeklyWorkoutGoalSessions
         monthlyWorkoutGoalSessions = pref.monthlyWorkoutGoalSessions
         if appTheme != pref.theme {
             appTheme = pref.theme
         }
-        UserDefaults.standard.set(pref.weightUnit, forKey: AppTheme.weightUnitStorageKey)
+        UserDefaults.standard.set("kg", forKey: AppTheme.weightUnitStorageKey)
+        if pref.weightUnit != "kg" {
+            saveWeightUnit("kg")
+        }
         refreshDataCount()
     }
 
     private func refreshDataCount() {
         let workoutRepo = WorkoutRepository(modelContext: modelContext)
         sessionCount = (try? workoutRepo.countCompletedSessions()) ?? 0
-        setCount = (try? workoutRepo.countSetsInCompletedSessions()) ?? 0
     }
 
     private func exportToCSV() {
@@ -610,10 +580,6 @@ struct SettingsView: View {
               let url = ExportService.writeExportToTempFile(csv: csv) else { return }
         AnalyticsEventService.log(.csvExported(kind: "workout_all"))
         exportFileURL = url
-    }
-
-    private func saveRestSeconds(_ seconds: Int) {
-        try? SettingsRepository(modelContext: modelContext).updateDefaultRestSeconds(seconds)
     }
 
     private func saveTheme(_ theme: String) {
@@ -633,6 +599,75 @@ struct SettingsView: View {
     private func saveMonthlyWorkoutGoal(_ count: Int) {
         try? SettingsRepository(modelContext: modelContext).updateMonthlyWorkoutGoalSessions(count)
     }
+
+    private func injectOverviewSampleData() {
+        let exRepo = ExerciseRepository(modelContext: modelContext)
+        guard let exercises = try? exRepo.fetchAllExercises(), !exercises.isEmpty else {
+            sampleSeedNotice = "種目データが見つからないため、サンプルを追加できませんでした。"
+            return
+        }
+
+        func pickExercise(bodyPart: String, fallbackIndex: Int) -> Exercise {
+            if let ex = exercises.first(where: { $0.bodyPartTag == bodyPart && ExerciseKind(stored: $0.exerciseKind).usesLoadVolume }) {
+                return ex
+            }
+            let loadables = exercises.filter { ExerciseKind(stored: $0.exerciseKind).usesLoadVolume }
+            if !loadables.isEmpty {
+                return loadables[min(fallbackIndex, loadables.count - 1)]
+            }
+            return exercises[min(fallbackIndex, exercises.count - 1)]
+        }
+
+        let plans: [(dayOffset: Int, bodyPart: String, baseWeight: Double)] = [
+            (42, "胸", 55), (39, "背中", 52.5), (36, "脚", 80),
+            (33, "肩", 32.5), (30, "腕", 27.5), (27, "胸", 57.5),
+            (24, "背中", 55), (21, "脚", 85), (18, "肩", 35),
+            (15, "腕", 30), (12, "胸", 60), (9, "背中", 57.5),
+            (6, "脚", 90), (3, "肩", 37.5), (1, "腕", 32.5)
+        ]
+
+        let cal = Calendar.current
+        for (idx, plan) in plans.enumerated() {
+            let start = cal.date(byAdding: .day, value: -plan.dayOffset, to: Date()) ?? Date()
+            let end = cal.date(byAdding: .minute, value: 55, to: start) ?? start
+            let exercise = pickExercise(bodyPart: plan.bodyPart, fallbackIndex: idx)
+
+            let session = WorkoutSession(
+                startedAt: start,
+                endedAt: end,
+                durationSeconds: Int(end.timeIntervalSince(start)),
+                createdAt: start
+            )
+            modelContext.insert(session)
+
+            let workoutExercise = WorkoutExercise(
+                orderIndex: 0,
+                session: session,
+                exercise: exercise
+            )
+            modelContext.insert(workoutExercise)
+
+            for setIndex in 0..<3 {
+                let set = WorkoutSet(
+                    weight: plan.baseWeight + Double(setIndex) * 2.5,
+                    orderIndex: setIndex,
+                    completedAt: end,
+                    workoutExercise: workoutExercise
+                )
+                modelContext.insert(set)
+            }
+        }
+
+        do {
+            try modelContext.save()
+            refreshDataCount()
+            WidgetDataStore.updateFrom(modelContext: modelContext)
+            sampleSeedNotice = "成長記録確認用サンプルを追加しました。概要画面を開いてご確認ください。"
+        } catch {
+            sampleSeedNotice = "サンプル追加に失敗しました。"
+        }
+    }
+
 }
 
 // MARK: - CSV Export (Range)

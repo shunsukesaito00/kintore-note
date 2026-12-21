@@ -5,8 +5,6 @@ struct SessionSummaryDTO {
     let sessionId: UUID
     let durationSeconds: Int?
     let exerciseCount: Int
-    let setCount: Int
-    let repCount: Int
     let totalVolume: Double
 }
 
@@ -23,8 +21,6 @@ final class SessionReviewService {
             sessionId: session.id,
             durationSeconds: session.durationSeconds,
             exerciseCount: stats.sessionExerciseCount(session: session),
-            setCount: stats.sessionTotalSetCount(session: session),
-            repCount: stats.sessionTotalRepCount(session: session),
             totalVolume: stats.totalVolume(for: session)
         )
     }

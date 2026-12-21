@@ -7,7 +7,6 @@ import SwiftData
 final class WorkoutSet {
     var id: UUID
     var weight: Double?
-    var reps: Int?
     /// 時間系種目の秒数（プランク等）。筋トレでは通常未使用。
     var durationSeconds: Int?
     /// 有酸素の距離（メートル）。表示は km に換算可。
@@ -33,7 +32,6 @@ final class WorkoutSet {
     init(
         id: UUID = UUID(),
         weight: Double? = nil,
-        reps: Int? = nil,
         durationSeconds: Int? = nil,
         distanceMeters: Double? = nil,
         inclinePercent: Double? = nil,
@@ -48,7 +46,6 @@ final class WorkoutSet {
     ) {
         self.id = id
         self.weight = weight
-        self.reps = reps
         self.durationSeconds = durationSeconds
         self.distanceMeters = distanceMeters
         self.inclinePercent = inclinePercent
@@ -62,8 +59,8 @@ final class WorkoutSet {
         self.workoutExercise = workoutExercise
     }
 
-    /// volume = weight × reps。nil の場合は 0。正本は VolumeCalculator。
+    /// 負荷値（重量ベース）。
     var volume: Double {
-        VolumeCalculator.volume(weight: weight, reps: reps)
+        VolumeCalculator.volume(weight: weight)
     }
 }

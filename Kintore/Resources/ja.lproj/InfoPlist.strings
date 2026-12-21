@@ -1,2 +1,4 @@
 /* HealthKit 権限ダイアログ（日本語） */
 "NSHealthUpdateUsageDescription" = "設定で有効にしたとき、完了したワークアウトをヘルスケアに保存します。";
+"NSHealthShareUsageDescription" = "本アプリはヘルスケアのデータを読み取りません。設定で保存を有効にしたときだけ、完了したワークアウトを書き込みます。";
+"NSUserTrackingUsageDescription" = "許可すると、より関連性の高い広告の配信に広告識別子を使います。許可しなくても記録機能は使えます。";

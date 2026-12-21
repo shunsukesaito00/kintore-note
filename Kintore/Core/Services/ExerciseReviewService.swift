@@ -6,8 +6,6 @@ struct ExerciseTrendPointDTO: Identifiable {
     let date: Date
     let maxWeight: Double
     let totalVolume: Double
-    let totalReps: Int
-    let estimated1RM: Double?
     /// 時間種目: セッション内の合計秒
     let sessionTotalDurationSeconds: Int
     /// 時間種目: そのセッションの最長セット秒
@@ -25,17 +23,13 @@ struct ExercisePrMilestoneDTO: Identifiable {
     var id: Date { date }
     let date: Date
     let weight: Double
-    let reps: Int
-    let volume: Double
 }
 
 struct ExerciseKpiDTO {
     let recentDate: Date?
     let recentWeight: Double
-    let recentReps: Int
     let recentVolume: Double
     let maxWeight: Double
-    let maxReps: Int
     let maxSessionVolume: Double
     let executionCount: Int
     /// 時間: 直近セッションの最長セット（秒）
@@ -77,15 +71,12 @@ final class ExerciseReviewService {
             let sets = we.sets.sorted { $0.orderIndex < $1.orderIndex }
             switch kind {
             case .strength, .weightedBodyweight:
-                let wr = sets.filter { $0.weight != nil && $0.reps != nil }
+                let wr = sets.filter { ($0.weight ?? 0) > 0 }
                 guard !wr.isEmpty else { return nil }
-                let best1RM = wr.compactMap { VolumeCalculator.estimated1RM(weight: $0.weight, reps: $0.reps) }.max()
                 return ExerciseTrendPointDTO(
                     date: date,
                     maxWeight: wr.map { $0.weight ?? 0 }.max() ?? 0,
-                    totalVolume: wr.reduce(0.0) { $0 + VolumeCalculator.volume(weight: $1.weight, reps: $1.reps) },
-                    totalReps: wr.reduce(0) { $0 + max(0, $1.reps ?? 0) },
-                    estimated1RM: best1RM,
+                    totalVolume: wr.reduce(0.0) { $0 + ($1.weight ?? 0) },
                     sessionTotalDurationSeconds: 0,
                     sessionMaxDurationSeconds: 0,
                     sessionTotalDistanceMeters: 0,
@@ -101,8 +92,6 @@ final class ExerciseReviewService {
                     date: date,
                     maxWeight: 0,
                     totalVolume: 0,
-                    totalReps: 0,
-                    estimated1RM: nil,
                     sessionTotalDurationSeconds: total,
                     sessionMaxDurationSeconds: maxD,
                     sessionTotalDistanceMeters: 0,
@@ -119,8 +108,6 @@ final class ExerciseReviewService {
                     date: date,
                     maxWeight: 0,
                     totalVolume: 0,
-                    totalReps: 0,
-                    estimated1RM: nil,
                     sessionTotalDurationSeconds: 0,
                     sessionMaxDurationSeconds: 0,
                     sessionTotalDistanceMeters: totalDist,
@@ -143,15 +130,13 @@ final class ExerciseReviewService {
         switch kind {
         case .strength, .weightedBodyweight:
             let recentSet = recent?.0.sets
-                .filter { $0.weight != nil && $0.reps != nil }
-                .max(by: { VolumeCalculator.volume(weight: $0.weight, reps: $0.reps) < VolumeCalculator.volume(weight: $1.weight, reps: $1.reps) })
+                .filter { ($0.weight ?? 0) > 0 }
+                .max(by: { ($0.weight ?? 0) < ($1.weight ?? 0) })
             return ExerciseKpiDTO(
                 recentDate: recentDate,
                 recentWeight: recentSet?.weight ?? 0,
-                recentReps: recentSet?.reps ?? 0,
                 recentVolume: points.last?.totalVolume ?? 0,
                 maxWeight: points.map(\.maxWeight).max() ?? 0,
-                maxReps: history.flatMap { $0.0.sets }.map { max(0, $0.reps ?? 0) }.max() ?? 0,
                 maxSessionVolume: points.map(\.totalVolume).max() ?? 0,
                 executionCount: points.count,
                 recentLongestDurationSeconds: 0,
@@ -171,10 +156,8 @@ final class ExerciseReviewService {
             return ExerciseKpiDTO(
                 recentDate: recentDate,
                 recentWeight: 0,
-                recentReps: 0,
                 recentVolume: 0,
                 maxWeight: 0,
-                maxReps: 0,
                 maxSessionVolume: 0,
                 executionCount: points.count,
                 recentLongestDurationSeconds: recentMax,
@@ -193,10 +176,8 @@ final class ExerciseReviewService {
             return ExerciseKpiDTO(
                 recentDate: recentDate,
                 recentWeight: 0,
-                recentReps: 0,
                 recentVolume: 0,
                 maxWeight: 0,
-                maxReps: 0,
                 maxSessionVolume: 0,
                 executionCount: points.count,
                 recentLongestDurationSeconds: 0,
@@ -210,7 +191,7 @@ final class ExerciseReviewService {
         }
     }
 
-    /// 重量×回の種目のみ。時系列で、そのセッションのベストセット体積が過去最大を更新した日の一覧（ベスト更新履歴）。
+    /// 重量系種目のみ。時系列で、そのセッションの最大重量が過去最大を更新した日の一覧。
     func strengthVolumeMilestones(exerciseId: UUID, start: Date?, limit: Int = 200) throws -> [ExercisePrMilestoneDTO] {
         let exercise = try exerciseRepo.fetchExercise(by: exerciseId)
         let kind = ExerciseKind(stored: exercise?.exerciseKind)
@@ -222,21 +203,15 @@ final class ExerciseReviewService {
         for (we, session) in history {
             let date = session.endedAt ?? session.startedAt
             let sets = we.sets.sorted { $0.orderIndex < $1.orderIndex }
-            let wr = sets.filter { $0.weight != nil && $0.reps != nil }
-            guard let best = wr.max(by: {
-                VolumeCalculator.volume(weight: $0.weight, reps: $0.reps) < VolumeCalculator.volume(weight: $1.weight, reps: $1.reps)
-            }) else { continue }
-            let vol = VolumeCalculator.volume(weight: best.weight, reps: best.reps)
-            guard vol > 0 else { continue }
-            if vol > runningMax {
-                runningMax = vol
+            let weights = sets.compactMap(\.weight).filter { $0 > 0 }
+            guard let bestWeight = weights.max() else { continue }
+            if bestWeight > runningMax {
+                runningMax = bestWeight
                 if start.map({ date >= $0 }) ?? true {
                     milestones.append(
                         ExercisePrMilestoneDTO(
                             date: date,
-                            weight: best.weight ?? 0,
-                            reps: best.reps ?? 0,
-                            volume: vol
+                            weight: bestWeight
                         )
                     )
                 }

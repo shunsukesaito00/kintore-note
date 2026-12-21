@@ -7,8 +7,6 @@ private struct ChartDataPoint: Identifiable {
     let date: Date
     let maxWeight: Double
     let volume: Double
-    let totalReps: Int
-    let estimated1RM: Double?
     let sessionTotalDurationSeconds: Int
     let sessionMaxDurationSeconds: Int
     let sessionTotalDistanceMeters: Double
@@ -48,8 +46,6 @@ struct ExerciseDetailView: View {
                 date: $0.date,
                 maxWeight: $0.maxWeight,
                 volume: $0.totalVolume,
-                totalReps: $0.totalReps,
-                estimated1RM: $0.estimated1RM,
                 sessionTotalDurationSeconds: $0.sessionTotalDurationSeconds,
                 sessionMaxDurationSeconds: $0.sessionMaxDurationSeconds,
                 sessionTotalDistanceMeters: $0.sessionTotalDistanceMeters,
@@ -115,6 +111,7 @@ struct ExerciseDetailView: View {
         ScrollView {
             VStack(spacing: AppTheme.sectionBlockSpacing) {
                 if allExercises.count > 1 { exerciseSwitcherCard }
+                visualSummaryCard
                 if viewModel.exerciseKind.participatesInPersonalRecord, let pr = viewModel.pr { prCard(pr) }
                 periodPickerCard
                 if !chartData.isEmpty {
@@ -141,17 +138,101 @@ struct ExerciseDetailView: View {
         switch viewModel.exerciseKind {
         case .strength, .weightedBodyweight:
             maxWeightChartCard
-            if currentExerciseUsesWeight {
-                e1rmChartCard
-            }
             volumeChartCard
-            repsChartCard
         case .time:
             timeSessionTotalDurationChart
             timeBestSetDurationChart
         case .cardio:
             cardioSessionDistanceChart
             cardioSessionDurationChart
+        }
+    }
+
+    // MARK: - Visual Summary
+
+    private var visualSummaryCard: some View {
+        SectionCard {
+            VStack(alignment: .leading, spacing: AppTheme.spacingMD) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("種目サマリー")
+                            .font(AppTheme.title3Font)
+                            .foregroundStyle(AppTheme.primaryText)
+                        Text(summaryMessage)
+                            .font(AppTheme.captionTypographyFont)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    Spacer()
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(AppTheme.accent)
+                        .padding(10)
+                        .background(AppTheme.accentSoft)
+                        .clipShape(Circle())
+                }
+
+                HStack(spacing: AppTheme.spacingSM) {
+                    VisualMetricPill(title: summaryPrimaryTitle, value: summaryPrimaryValue, delta: summaryDeltaText, icon: "arrow.up.forward")
+                    VisualMetricPill(title: "実施", value: "\(viewModel.kpi.executionCount)回", delta: nil, icon: "list.bullet.rectangle")
+                }
+
+                MiniSparkline(points: summarySparklinePoints)
+            }
+        }
+    }
+
+    private var summaryPrimaryTitle: String {
+        switch viewModel.exerciseKind {
+        case .strength, .weightedBodyweight: return "MAX"
+        case .time: return "最長"
+        case .cardio: return "最長距離"
+        }
+    }
+
+    private var summaryPrimaryValue: String {
+        switch viewModel.exerciseKind {
+        case .strength, .weightedBodyweight:
+            return "\(AppFormatters.formatWeightNumber(viewModel.kpi.maxWeight))\(weightUnit)"
+        case .time:
+            return AppFormatters.formatDuration(seconds: viewModel.kpi.maxLongestDurationSeconds)
+        case .cardio:
+            return "\(AppFormatters.formatWeightNumber(viewModel.kpi.maxSingleDistanceMeters / 1000))km"
+        }
+    }
+
+    private var summaryDeltaText: String? {
+        let c = viewModel.comparison
+        switch viewModel.exerciseKind {
+        case .strength, .weightedBodyweight:
+            return "\(c.previousWeightDelta >= 0 ? "+" : "")\(AppFormatters.formatWeightNumber(c.previousWeightDelta))\(weightUnit)"
+        case .time:
+            let sec = Int(c.previousWeightDelta.rounded())
+            return "\(sec >= 0 ? "+" : "")\(sec)秒"
+        case .cardio:
+            return "\(c.previousWeightDelta >= 0 ? "+" : "")\(AppFormatters.formatWeightNumber(c.previousWeightDelta / 1000))km"
+        }
+    }
+
+    private var summaryMessage: String {
+        if let pr = viewModel.pr, viewModel.exerciseKind.participatesInPersonalRecord {
+            return "現在の自己ベストは \(AppFormatters.formatWeight(pr.weight, unit: weightUnit))。更新日は \(AppFormatters.formatDateWithWeekday(pr.achievedAt)) です。"
+        }
+        if chartData.isEmpty {
+            return "記録を追加すると、推移と直近変化がここに表示されます。"
+        }
+        return "直近の変化と履歴をもとに、次回の目安を確認できます。"
+    }
+
+    private var summarySparklinePoints: [(date: Date, value: Double)] {
+        chartData.map { point in
+            switch viewModel.exerciseKind {
+            case .strength, .weightedBodyweight:
+                return (point.date, point.maxWeight)
+            case .time:
+                return (point.date, Double(point.sessionMaxDurationSeconds))
+            case .cardio:
+                return (point.date, point.sessionMaxDistanceMeters)
+            }
         }
     }
 
@@ -184,7 +265,7 @@ struct ExerciseDetailView: View {
             VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
                 SectionHeaderView(title: String(localized: "exercise_detail_current_best"))
                 HStack {
-                    Text("\(AppFormatters.formatWeight(pr.weight)) × \(pr.reps)\(String(localized: "unit_reps"))")
+                    Text("\(AppFormatters.formatWeight(pr.weight))")
                         .font(AppTheme.bodySemiboldFont)
                     Spacer()
                     Text(AppFormatters.formatDateWithWeekday(pr.achievedAt))
@@ -300,42 +381,6 @@ struct ExerciseDetailView: View {
                 .chartXSelection(value: $chartSelectedDate)
                 .modernChartDateValueAxes()
                 .frame(height: AppTheme.statisticsChartHeightStandard)
-            }
-        }
-    }
-
-    private var repsChartCard: some View {
-        SectionCard(density: .dense) {
-            VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
-                SectionHeaderView(title: String(localized: "exercise_detail_reps_trend"))
-                Chart {
-                    ForEach(chartData) { point in
-                        AreaMark(x: .value("日付", point.date), y: .value("レップ", point.totalReps))
-                            .interpolationMethod(.catmullRom)
-                            .foregroundStyle(ModernChartStyle.lineAreaGradient(for: AppTheme.accentSecondary))
-                    }
-                    ForEach(chartData) { point in
-                        LineMark(x: .value("日付", point.date), y: .value("レップ", point.totalReps))
-                            .interpolationMethod(.catmullRom)
-                            .foregroundStyle(AppTheme.accentSecondary)
-                            .lineStyle(ModernChartStyle.lineStroke())
-                        PointMark(x: .value("日付", point.date), y: .value("レップ", point.totalReps))
-                            .foregroundStyle(AppTheme.accentSecondary)
-                            .symbolSize(22)
-                    }
-                    if let selected = chartSelectedDate, let match = closestChartPoint(to: selected) {
-                        RuleMark(x: .value("選択", match.date))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .annotation(position: .top, alignment: .center) {
-                                ChartAnnotationBubble(date: match.date, label: String(localized: "chart_label_reps"), value: "\(match.totalReps)\(String(localized: "unit_reps"))")
-                            }
-                    }
-                }
-                .chartYAxisLabel(String(localized: "unit_reps"))
-                .chartXSelection(value: $chartSelectedDate)
-                .modernChartDateValueAxes()
-                .frame(height: AppTheme.statisticsChartHeightCompact)
             }
         }
     }
@@ -468,65 +513,6 @@ struct ExerciseDetailView: View {
         }
     }
 
-    // MARK: - Estimated 1RM
-
-    private var currentExerciseUsesWeight: Bool {
-        guard let exId = currentExerciseId,
-              let ex = allExercises.first(where: { $0.id == exId }) else { return true }
-        return ExerciseKind(stored: ex.exerciseKind).usesLoadVolume
-    }
-
-    private var e1rmChartCard: some View {
-        let e1rmData = chartData.filter { $0.estimated1RM != nil }
-        return Group {
-            if !e1rmData.isEmpty {
-                SectionCard(density: .dense) {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
-                        SectionHeaderView(title: String(localized: "growth_e1rm_title"))
-                        Chart {
-                            ForEach(e1rmData) { point in
-                                AreaMark(
-                                    x: .value("日付", point.date),
-                                    y: .value("e1RM", point.estimated1RM ?? 0)
-                                )
-                                .interpolationMethod(.catmullRom)
-                                .foregroundStyle(ModernChartStyle.lineAreaGradient(for: AppTheme.accentSecondary))
-                            }
-                            ForEach(e1rmData) { point in
-                                LineMark(
-                                    x: .value("日付", point.date),
-                                    y: .value("e1RM", point.estimated1RM ?? 0)
-                                )
-                                .interpolationMethod(.catmullRom)
-                                .foregroundStyle(AppTheme.accentSecondary)
-                                .lineStyle(ModernChartStyle.lineStroke())
-                                PointMark(
-                                    x: .value("日付", point.date),
-                                    y: .value("e1RM", point.estimated1RM ?? 0)
-                                )
-                                .foregroundStyle(AppTheme.accentSecondary)
-                                .symbolSize(22)
-                            }
-                            if let selected = chartSelectedDate, let match = closestChartPoint(to: selected),
-                               let e1rm = match.estimated1RM {
-                                RuleMark(x: .value("選択", match.date))
-                                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .annotation(position: .top, alignment: .center) {
-                                        ChartAnnotationBubble(date: match.date, label: String(localized: "growth_e1rm_title"), value: "\(AppFormatters.formatWeightNumber(e1rm))\(weightUnit)")
-                                    }
-                            }
-                        }
-                        .chartYAxisLabel(weightUnit)
-                        .chartXSelection(value: $chartSelectedDate)
-                        .modernChartDateValueAxes()
-                        .frame(height: AppTheme.statisticsChartHeightStandard)
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: - Comparison
 
     private var comparisonSection: some View {
@@ -596,9 +582,8 @@ struct ExerciseDetailView: View {
                 SectionHeaderView(title: String(localized: "section_kpi"))
                 switch viewModel.exerciseKind {
                 case .strength, .weightedBodyweight:
-                    InlineStatView(label: String(localized: "exercise_detail_kpi_recent"), value: "\(AppFormatters.formatWeightNumber(viewModel.kpi.recentWeight))\(weightUnit) × \(viewModel.kpi.recentReps)\(String(localized: "unit_reps"))")
+                    InlineStatView(label: String(localized: "exercise_detail_kpi_recent"), value: "\(AppFormatters.formatWeightNumber(viewModel.kpi.recentWeight))\(weightUnit)")
                     InlineStatView(label: String(localized: "exercise_detail_kpi_max_weight"), value: "\(AppFormatters.formatWeightNumber(viewModel.kpi.maxWeight))\(weightUnit)")
-                    InlineStatView(label: String(localized: "exercise_detail_kpi_max_reps"), value: "\(viewModel.kpi.maxReps)\(String(localized: "unit_reps"))")
                     InlineStatView(label: String(localized: "exercise_detail_kpi_max_volume"), value: "\(AppFormatters.formatWeightNumber(viewModel.kpi.maxSessionVolume))\(weightUnit)")
                     InlineStatView(label: String(localized: "exercise_detail_kpi_count"), value: "\(viewModel.kpi.executionCount)\(String(localized: "unit_times"))")
                 case .time:
@@ -660,12 +645,11 @@ struct ExerciseDetailView: View {
                     let dist = sets.reduce(0.0) { $0 + ($1.distanceMeters ?? 0) }
                     MetricChip(text: "\(AppFormatters.formatWeightNumber(dist / 1000))\(String(localized: "unit_km"))")
                 }
-                MetricChip(text: "\(sets.count)\(String(localized: "unit_sets"))")
             }
             switch kind {
             case .strength, .weightedBodyweight:
-                if let bestSet = sets.filter({ $0.weight != nil && $0.reps != nil }).max(by: { (($0.weight ?? 0) * Double($0.reps ?? 0)) < (($1.weight ?? 0) * Double($1.reps ?? 0)) }) {
-                    Text("\(String(localized: "exercise_detail_best_set")) \(AppFormatters.formatWeight(bestSet.weight, unit: weightUnit)) × \(bestSet.reps ?? 0)\(String(localized: "unit_reps"))")
+                if let bestSet = sets.filter({ ($0.weight ?? 0) > 0 }).max(by: { ($0.weight ?? 0) < ($1.weight ?? 0) }) {
+                    Text("\(String(localized: "exercise_detail_best_set")) \(AppFormatters.formatWeight(bestSet.weight, unit: weightUnit))")
                         .font(AppTheme.captionTypographyFont)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -771,7 +755,7 @@ struct ExerciseDetailView: View {
                                 .font(AppTheme.bodySemiboldFont)
                                 .foregroundStyle(AppTheme.primaryText)
                             Text(
-                                "\(AppFormatters.formatWeight(m.weight, unit: weightUnit)) × \(m.reps)\(String(localized: "unit_reps")) · \(AppFormatters.formatWeightNumber(m.volume))\(weightUnit) \(String(localized: "unit_lifted"))"
+                                "\(AppFormatters.formatWeight(m.weight, unit: weightUnit))"
                             )
                             .font(AppTheme.captionTypographyFont)
                             .foregroundStyle(AppTheme.secondaryText)

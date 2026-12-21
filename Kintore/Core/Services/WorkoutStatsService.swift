@@ -14,16 +14,23 @@ final class WorkoutStatsService {
         self.modelContext = modelContext
     }
 
-    /// 部位別の総負荷・セット数・レップ数（筋力・加重自体重の reps のみ）をまとめて集計。
+    /// 部位別の総負荷をまとめて集計。
     struct BodyPartAggregates {
         let volumes: [(bodyPart: String, volume: Double)]
-        let setCounts: [(bodyPart: String, count: Int)]
-        let repCounts: [(bodyPart: String, reps: Int)]
     }
 
-    /// 1 セットの総挙上 = weight × reps。nil は 0。正本は VolumeCalculator。
-    static func volumeForSet(weight: Double?, reps: Int?) -> Double {
-        VolumeCalculator.volume(weight: weight, reps: reps)
+
+    struct WeekdayTrainingSummary: Identifiable {
+        let weekday: Int
+        let label: String
+        let count: Int
+
+        var id: Int { weekday }
+    }
+
+    /// 1 セットの負荷値。重量のみを集計対象にする。
+    static func volumeForSet(weight: Double?) -> Double {
+        max(0, weight ?? 0)
     }
 
     /// 1 種目（WorkoutExercise）の総挙上（時間・有酸素は 0）
@@ -31,7 +38,7 @@ final class WorkoutStatsService {
         let kind = ExerciseKind(stored: workoutExercise.exercise?.exerciseKind)
         guard kind.usesLoadVolume else { return 0 }
         return workoutExercise.sets.reduce(0) { sum, set in
-            sum + Self.volumeForSet(weight: set.weight, reps: set.reps)
+            sum + Self.volumeForSet(weight: set.weight)
         }
     }
 
@@ -123,24 +130,15 @@ final class WorkoutStatsService {
         return partToSessions.map { ($0.key, $0.value.count) }.sorted { $0.1 > $1.1 }
     }
 
-    /// 期間内の部位別総負荷・セット数・レップ数（筋力・加重の reps のみ）。`window == nil` のとき全期間（ページング）。
+    /// 期間内の部位別総負荷。`window == nil` のとき全期間（ページング）。
     func bodyPartAggregates(in window: (start: Date, end: Date)? = nil) throws -> BodyPartAggregates {
         let repo = WorkoutRepository(modelContext: modelContext)
         var volMap: [String: Double] = [:]
-        var setMap: [String: Int] = [:]
-        var repMap: [String: Int] = [:]
 
         func accumulate(session: WorkoutSession) {
             for we in session.workoutExercises {
                 let part = we.exercise?.bodyPartTag.isEmpty == false ? we.exercise!.bodyPartTag : "その他"
-                let kind = ExerciseKind(stored: we.exercise?.exerciseKind)
-                setMap[part, default: 0] += we.sets.count
                 volMap[part, default: 0] += totalVolume(for: we)
-                if kind == .strength || kind == .weightedBodyweight {
-                    for set in we.sets {
-                        repMap[part, default: 0] += max(0, set.reps ?? 0)
-                    }
-                }
             }
         }
 
@@ -160,51 +158,7 @@ final class WorkoutStatsService {
         }
 
         let volumes = volMap.map { (bodyPart: $0.key, volume: $0.value) }.sorted { $0.volume > $1.volume }
-        let sets = setMap.map { (bodyPart: $0.key, count: $0.value) }.sorted { $0.count > $1.count }
-        let reps = repMap.map { (bodyPart: $0.key, reps: $0.value) }.sorted { $0.reps > $1.reps }
-        return BodyPartAggregates(volumes: volumes, setCounts: sets, repCounts: reps)
-    }
-
-    /// 今週（カレンダー週）の部位別総負荷。
-    func thisWeekVolumeByBodyPart() throws -> [(bodyPart: String, volume: Double)] {
-        let cal = Calendar.current
-        guard let weekStart = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())),
-              let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) else { return [] }
-        let sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: weekStart, to: weekEnd)
-        var map: [String: Double] = [:]
-        for session in sessions {
-            for we in session.workoutExercises {
-                let part = we.exercise?.bodyPartTag.isEmpty == false ? we.exercise!.bodyPartTag : "その他"
-                map[part, default: 0] += totalVolume(for: we)
-            }
-        }
-        return map.map { ($0.key, $0.value) }.sorted { $0.1 > $1.1 }
-    }
-
-    /// 月ごとの部位別総負荷（直近 monthCount ヶ月）。月の開始日昇順。
-    func monthlyVolumeByBodyPart(monthCount: Int = 6) throws -> [(monthStart: Date, bodyPart: String, volume: Double)] {
-        let cal = Calendar.current
-        guard let thisMonthStart = cal.date(from: cal.dateComponents([.year, .month], from: Date())) else { return [] }
-        var flat: [(Date, String, Double)] = []
-        for monthOffset in 0..<monthCount {
-            guard let monthStart = cal.date(byAdding: .month, value: -monthOffset, to: thisMonthStart),
-                  let monthEnd = cal.date(byAdding: .month, value: 1, to: monthStart) else { continue }
-            let sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: monthStart, to: monthEnd)
-            var partVol: [String: Double] = [:]
-            for session in sessions {
-                for we in session.workoutExercises {
-                    let part = we.exercise?.bodyPartTag.isEmpty == false ? we.exercise!.bodyPartTag : "その他"
-                    let vol = totalVolume(for: we)
-                    if vol > 0 {
-                        partVol[part, default: 0] += vol
-                    }
-                }
-            }
-            for (part, vol) in partVol {
-                flat.append((monthStart, part, vol))
-            }
-        }
-        return flat.sorted { $0.0 < $1.0 }
+        return BodyPartAggregates(volumes: volumes)
     }
 
     /// 直近 `lastDays` 日で、最大部位負荷の `thresholdFraction` 未満の標準部位（不足しやすい候補）。
@@ -221,8 +175,8 @@ final class WorkoutStatsService {
         return canonical.filter { (volByPart[$0] ?? 0) < threshold }
     }
 
-    /// 週ごとの部位別ボリューム（直近 weekCount 週）。スタックバー用。(weekStart, bodyPart, volume)
-    func weeklyVolumeByBodyPart(weekCount: Int = 12) throws -> [(weekStart: Date, bodyPart: String, volume: Double)] {
+    /// 週別・完了セッション1件あたりの平均種目数（直近 weekCount 週）。セッションがない週は 0。
+    func weeklyAverageExerciseCounts(weekCount: Int = 12) throws -> [(weekStart: Date, average: Double)] {
         let cal = Calendar.current
         let now = Date()
         guard let thisWeekStart = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: now)) else {
@@ -235,36 +189,27 @@ final class WorkoutStatsService {
         var descriptor = FetchDescriptor<WorkoutSession>(
             predicate: #Predicate<WorkoutSession> { session in
                 session.endedAt != nil && session.startedAt >= rangeStartBound
-            },
-            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+            }
         )
         let sessions = try modelContext.fetch(descriptor)
-        var result: [(Date, String, Double)] = []
+        var weekToTotals: [Date: (exercises: Int, sessions: Int)] = [:]
+        for session in sessions {
+            let weekStart = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: session.startedAt)) ?? session.startedAt
+            var bucket = weekToTotals[weekStart] ?? (0, 0)
+            bucket.exercises += sessionExerciseCount(session: session)
+            bucket.sessions += 1
+            weekToTotals[weekStart] = bucket
+        }
+        var result: [(Date, Double)] = []
         for weekOffset in 0..<weekCount {
-            guard let weekStart = cal.date(byAdding: .weekOfYear, value: -weekOffset, to: thisWeekStart),
-                  let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) else { continue }
-            for session in sessions {
-                guard session.startedAt >= weekStart, session.startedAt < weekEnd else { continue }
-                for we in session.workoutExercises {
-                    let part = we.exercise?.bodyPartTag.isEmpty == false ? we.exercise!.bodyPartTag : "その他"
-                    let vol = totalVolume(for: we)
-                    if vol > 0 {
-                        result.append((weekStart, part, vol))
-                    }
-                }
+            guard let weekStart = cal.date(byAdding: .weekOfYear, value: -weekOffset, to: thisWeekStart) else { continue }
+            if let bucket = weekToTotals[weekStart], bucket.sessions > 0 {
+                result.append((weekStart, Double(bucket.exercises) / Double(bucket.sessions)))
+            } else {
+                result.append((weekStart, 0))
             }
         }
-        var aggregated: [String: [Date: Double]] = [:]
-        for (weekStart, part, vol) in result {
-            aggregated[part, default: [:]][weekStart, default: 0] += vol
-        }
-        var flat: [(Date, String, Double)] = []
-        for (part, weekToVol) in aggregated {
-            for (weekStart, vol) in weekToVol {
-                flat.append((weekStart, part, vol))
-            }
-        }
-        return flat.sorted { $0.0 < $1.0 }
+        return result.sorted { $0.0 < $1.0 }
     }
 
     /// 週別セッション数（直近 weekCount 週）。各週の開始日と完了セッション数を昇順で返す。継続セクションの円グラフ用。
@@ -293,37 +238,6 @@ final class WorkoutStatsService {
         for weekOffset in 0..<weekCount {
             guard let weekStart = cal.date(byAdding: .weekOfYear, value: -weekOffset, to: thisWeekStart) else { continue }
             result.append((weekStart, weekToCount[weekStart] ?? 0))
-        }
-        return result.sorted { $0.0 < $1.0 }
-    }
-
-    /// 週ごとの総挙上（直近 weekCount 週）。各週はカレンダー週の開始〜7日未満の完了セッションを集計。
-    func weeklyTotalVolumes(weekCount: Int = 12) throws -> [(weekStart: Date, volume: Double)] {
-        let cal = Calendar.current
-        guard let thisWeekStart = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) else {
-            return []
-        }
-        guard let rangeStart = cal.date(byAdding: .weekOfYear, value: -(weekCount + 1), to: thisWeekStart) else {
-            return []
-        }
-        let rangeStartBound = rangeStart
-        var descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate<WorkoutSession> { session in
-                session.endedAt != nil && session.startedAt >= rangeStartBound
-            },
-            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
-        )
-        let sessions = try modelContext.fetch(descriptor)
-        var result: [(Date, Double)] = []
-        for weekOffset in 0..<weekCount {
-            guard let weekStart = cal.date(byAdding: .weekOfYear, value: -weekOffset, to: thisWeekStart),
-                  let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) else { continue }
-            var vol: Double = 0
-            for session in sessions {
-                guard session.startedAt >= weekStart, session.startedAt < weekEnd else { continue }
-                vol += totalVolume(for: session)
-            }
-            result.append((weekStart, vol))
         }
         return result.sorted { $0.0 < $1.0 }
     }
@@ -390,36 +304,6 @@ final class WorkoutStatsService {
         return days
     }
 
-    /// 種目あたりの最大重量（kg）。筋力・加重自体重のみ。
-    func maxWeightKg(for workoutExercise: WorkoutExercise) -> Double {
-        let kind = ExerciseKind(stored: workoutExercise.exercise?.exerciseKind)
-        guard kind.usesLoadVolume else { return 0 }
-        return workoutExercise.sets.compactMap(\.weight).max() ?? 0
-    }
-
-    /// セッション内の「種目別最大重量」の合計（kg）。概要の「重量」系グラフ用。
-    func totalMaxWeightKg(for session: WorkoutSession) -> Double {
-        session.workoutExercises.reduce(0) { $0 + maxWeightKg(for: $1) }
-    }
-
-    /// 期間内の全セッションについて `totalMaxWeightKg` を合算。
-    func totalMaxWeightKgInRange(from start: Date, to end: Date) throws -> Double {
-        let sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: start, to: end)
-        return sessions.reduce(0) { $0 + totalMaxWeightKg(for: $1) }
-    }
-
-    /// 1セッションの総セット数（保存順）。
-    func sessionTotalSetCount(session: WorkoutSession) -> Int {
-        session.workoutExercises.reduce(0) { $0 + $1.sets.count }
-    }
-
-    /// 1セッションの総レップ数（nilは0）。
-    func sessionTotalRepCount(session: WorkoutSession) -> Int {
-        session.workoutExercises.reduce(0) { sum, exercise in
-            sum + exercise.sets.reduce(0) { $0 + max(0, $1.reps ?? 0) }
-        }
-    }
-
     /// 1セッションの種目数。
     func sessionExerciseCount(session: WorkoutSession) -> Int {
         session.workoutExercises.count
@@ -440,6 +324,23 @@ final class WorkoutStatsService {
         return days.count
     }
 
+    func weekdaySessionCounts(lastDays: Int = 90) throws -> [WeekdayTrainingSummary] {
+        let cal = Calendar.current
+        let now = Date()
+        let start = cal.date(byAdding: .day, value: -(lastDays - 1), to: cal.startOfDay(for: now)) ?? now
+        let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) ?? now
+        let sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: start, to: end)
+        var counts: [Int: Int] = [:]
+        for session in sessions {
+            counts[cal.component(.weekday, from: session.startedAt), default: 0] += 1
+        }
+        let symbols = cal.shortStandaloneWeekdaySymbols
+        return (1...7).map { weekday in
+            let label = symbols.indices.contains(weekday - 1) ? symbols[weekday - 1] : "\(weekday)"
+            return WeekdayTrainingSummary(weekday: weekday, label: label, count: counts[weekday] ?? 0)
+        }
+    }
+
     /// 平均ワークアウト時間（秒）。完了セッションのみ。
     func averageSessionDuration(range: (start: Date, end: Date)? = nil) throws -> Double {
         let sessions: [WorkoutSession]
@@ -453,19 +354,6 @@ final class WorkoutStatsService {
         return Double(durations.reduce(0, +)) / Double(durations.count)
     }
 
-    /// 平均セット数（完了セッション1件あたり）。
-    func averageSetCountPerSession(range: (start: Date, end: Date)? = nil) throws -> Double {
-        let sessions: [WorkoutSession]
-        if let range {
-            sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: range.start, to: range.end)
-        } else {
-            sessions = try WorkoutRepository(modelContext: modelContext).fetchRecentSessions(limit: 1000, before: nil)
-        }
-        guard !sessions.isEmpty else { return 0 }
-        let totalSets = sessions.reduce(0) { $0 + sessionTotalSetCount(session: $1) }
-        return Double(totalSets) / Double(sessions.count)
-    }
-
     /// 平均種目数（完了セッション1件あたり）。
     func averageExerciseCountPerSession(range: (start: Date, end: Date)? = nil) throws -> Double {
         let sessions: [WorkoutSession]
@@ -477,121 +365,6 @@ final class WorkoutStatsService {
         guard !sessions.isEmpty else { return 0 }
         let totalExercises = sessions.reduce(0) { $0 + sessionExerciseCount(session: $1) }
         return Double(totalExercises) / Double(sessions.count)
-    }
-
-    /// 月ごとの完了セッション数（直近 monthCount ヶ月）。
-    func monthlySessionCounts(monthCount: Int = 6) throws -> [(monthStart: Date, count: Int)] {
-        let cal = Calendar.current
-        let now = Date()
-        guard let thisMonthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)) else { return [] }
-        var result: [(Date, Int)] = []
-        for monthOffset in 0..<monthCount {
-            guard let monthStart = cal.date(byAdding: .month, value: -monthOffset, to: thisMonthStart),
-                  let monthEnd = cal.date(byAdding: .month, value: 1, to: monthStart) else { continue }
-            let c = try workoutCount(from: monthStart, to: monthEnd)
-            result.append((monthStart, c))
-        }
-        return result.sorted { $0.0 < $1.0 }
-    }
-
-    /// 週ごとの「種目別最大重量」の週合計（kg）。概要の重量推移用。
-    func weeklyTotalMaxWeightKg(weekCount: Int = 12) throws -> [(weekStart: Date, totalKg: Double)] {
-        let cal = Calendar.current
-        guard let thisWeekStart = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) else {
-            return []
-        }
-        guard let rangeStart = cal.date(byAdding: .weekOfYear, value: -(weekCount + 1), to: thisWeekStart) else {
-            return []
-        }
-        let rangeStartBound = rangeStart
-        var descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate<WorkoutSession> { session in
-                session.endedAt != nil && session.startedAt >= rangeStartBound
-            },
-            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
-        )
-        let sessions = try modelContext.fetch(descriptor)
-        var result: [(Date, Double)] = []
-        for weekOffset in 0..<weekCount {
-            guard let weekStart = cal.date(byAdding: .weekOfYear, value: -weekOffset, to: thisWeekStart),
-                  let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) else { continue }
-            var sum: Double = 0
-            for session in sessions {
-                guard session.startedAt >= weekStart, session.startedAt < weekEnd else { continue }
-                sum += totalMaxWeightKg(for: session)
-            }
-            result.append((weekStart, sum))
-        }
-        return result.sorted { $0.0 < $1.0 }
-    }
-
-    /// 今月の部位別総負荷（比率表示用）。当月1日〜月末までの範囲。
-    func currentMonthVolumeByBodyPart() throws -> [(bodyPart: String, volume: Double)] {
-        let cal = Calendar.current
-        let now = Date()
-        guard let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)),
-              let nextMonth = cal.date(byAdding: .month, value: 1, to: monthStart) else { return [] }
-        let sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: monthStart, to: nextMonth)
-        var map: [String: Double] = [:]
-        for session in sessions {
-            for we in session.workoutExercises {
-                let part = we.exercise?.bodyPartTag.isEmpty == false ? we.exercise!.bodyPartTag : "その他"
-                map[part, default: 0] += totalVolume(for: we)
-            }
-        }
-        return map.map { ($0.key, $0.value) }.sorted { $0.1 > $1.1 }
-    }
-
-    /// 今月の部位別レップ合計を「暦日数」で割った月平均（1日あたり回数）。
-    func currentMonthAverageRepsPerDayByBodyPart() throws -> [(bodyPart: String, average: Double)] {
-        let cal = Calendar.current
-        let now = Date()
-        guard let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)),
-              let nextMonth = cal.date(byAdding: .month, value: 1, to: monthStart) else { return [] }
-        let daysInMonth = cal.dateComponents([.day], from: monthStart, to: nextMonth).day ?? 30
-        guard daysInMonth > 0 else { return [] }
-        let agg = try bodyPartAggregates(in: (start: monthStart, end: nextMonth))
-        return agg.repCounts.map { (bodyPart: $0.bodyPart, average: Double($0.reps) / Double(daysInMonth)) }
-            .sorted { $0.average > $1.average }
-    }
-
-    /// 今月の種目別レップ合計を暦日数で割った月平均（1日あたり回数）。
-    func currentMonthAverageRepsPerDayByExercise() throws -> [(exerciseId: UUID, name: String, average: Double)] {
-        let cal = Calendar.current
-        guard let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: Date())),
-              let nextMonth = cal.date(byAdding: .month, value: 1, to: monthStart) else { return [] }
-        let daysInMonth = cal.dateComponents([.day], from: monthStart, to: nextMonth).day ?? 30
-        guard daysInMonth > 0 else { return [] }
-        let sessions = try WorkoutRepository(modelContext: modelContext).fetchSessions(from: monthStart, to: nextMonth)
-        var repByExercise: [UUID: (name: String, reps: Int)] = [:]
-        for session in sessions {
-            for we in session.workoutExercises {
-                guard let ex = we.exercise else { continue }
-                let kind = ExerciseKind(stored: ex.exerciseKind)
-                guard kind == .strength || kind == .weightedBodyweight else { continue }
-                let reps = we.sets.reduce(0) { $0 + max(0, $1.reps ?? 0) }
-                let cur = repByExercise[ex.id, default: (ex.name, 0)]
-                repByExercise[ex.id] = (cur.name, cur.reps + reps)
-            }
-        }
-        return repByExercise.map { id, pair in
-            (exerciseId: id, name: pair.name, average: Double(pair.reps) / Double(daysInMonth))
-        }.sorted { $0.average > $1.average }
-    }
-
-    /// 月ごとの総挙上（直近 monthCount ヶ月）。月間ボリューム比較グラフ用。
-    func monthlyVolumes(monthCount: Int = 6) throws -> [(monthStart: Date, volume: Double)] {
-        let cal = Calendar.current
-        let now = Date()
-        guard let thisMonthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)) else { return [] }
-        var result: [(Date, Double)] = []
-        for monthOffset in 0..<monthCount {
-            guard let monthStart = cal.date(byAdding: .month, value: -monthOffset, to: thisMonthStart),
-                  let monthEnd = cal.date(byAdding: .month, value: 1, to: monthStart) else { continue }
-            let vol = try totalVolume(from: monthStart, to: monthEnd)
-            result.append((monthStart, vol))
-        }
-        return result.sorted { $0.0 < $1.0 }
     }
 
     /// 部位別の週次セッション数。各週について、少なくとも1種目がその部位を含む完了セッションを数える。

@@ -153,7 +153,6 @@ struct SessionSharePreviewSheet: View {
                         MetricChip(text: AppFormatters.formatDuration(seconds: d))
                     }
                     MetricChip(text: "\(summary.exerciseCount)\(String(localized: "unit_exercises"))")
-                    MetricChip(text: "\(summary.setCount)\(String(localized: "unit_sets"))")
                     MetricChip(text: "\(AppFormatters.formatWeightNumber(summary.totalVolume))\(weightUnit)")
                 }
                 MemoFlowHairlineDivider()
@@ -171,13 +170,6 @@ struct SessionSharePreviewSheet: View {
                         .font(.system(.title2, design: .rounded).weight(.bold))
                         .foregroundStyle(AppTheme.accent)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if summary.exerciseCount > 0 {
-                    MemoFlowHairlineDivider()
-                    InlineStatView(
-                        label: String(localized: "session_detail_total_reps"),
-                        value: "\(summary.repCount)\(String(localized: "unit_reps"))"
-                    )
                 }
             }
         }

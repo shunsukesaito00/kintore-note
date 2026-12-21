@@ -1,5 +1,5 @@
 // File: Core/Services/PersonalRecordService.swift
-// PR = volume（weight × reps）最大の 1 セット。セット完了時に更新判定・保存。
+// PR = 最大重量。セット完了時に更新判定・保存。
 
 import Foundation
 import SwiftData
@@ -38,20 +38,50 @@ final class PersonalRecordService {
         return try modelContext.fetch(descriptor).first
     }
 
-    /// このセットで PR 更新が必要か
-    func shouldUpdatePR(exerciseId: UUID, weight: Double?, reps: Int?) -> Bool {
-        let vol = VolumeCalculator.volume(weight: weight, reps: reps)
-        guard vol > 0 else { return false }
+    /// この重量で PR 更新が必要か
+    func shouldUpdatePR(exerciseId: UUID, weight: Double?) -> Bool {
+        let currentWeight = weight ?? 0
+        guard currentWeight > 0 else { return false }
         let existing = try? fetchPersonalRecord(exerciseId: exerciseId)
-        if let ex = existing { return vol > ex.volume }
+        if let ex = existing { return currentWeight > ex.weight }
         return true
     }
 
-    /// PR を 1 件更新または新規作成。セット完了時に呼ぶ。PR が更新された場合 true を返す。
+    /// 完了済み記録から種目の自己ベストを再計算する。記録がなければ PR を削除する。
+    func recalculate(exerciseId: UUID) throws {
+        let repo = WorkoutRepository(modelContext: modelContext)
+        let history = try repo.fetchHistoryForExercise(exerciseId: exerciseId, limit: 10_000, from: nil, to: nil)
+        var bestWeight: Double?
+        var bestDate: Date?
+        for (workoutExercise, session) in history {
+            for set in workoutExercise.sets where set.completedAt != nil {
+                guard let weight = set.weight, weight > 0 else { continue }
+                let achievedAt = set.completedAt ?? session.endedAt ?? session.startedAt
+                if bestWeight == nil || weight > (bestWeight ?? 0) || (weight == bestWeight && achievedAt > (bestDate ?? .distantPast)) {
+                    bestWeight = weight
+                    bestDate = achievedAt
+                }
+            }
+        }
+
+        if let existing = try fetchPersonalRecord(exerciseId: exerciseId) {
+            if let bestWeight, let bestDate {
+                existing.weight = bestWeight
+                existing.volume = bestWeight
+                existing.achievedAt = bestDate
+            } else {
+                modelContext.delete(existing)
+            }
+        } else if let bestWeight, let bestDate {
+            modelContext.insert(PersonalRecord(exerciseId: exerciseId, weight: bestWeight, volume: bestWeight, achievedAt: bestDate))
+        }
+        try modelContext.save()
+    }
+
+    /// PR を 1 件更新または新規作成。PR が更新された場合 true を返す。
     @discardableResult
-    func updateIfNeeded(exerciseId: UUID, weight: Double, reps: Int, achievedAt: Date = Date()) throws -> Bool {
-        let vol = VolumeCalculator.volume(weight: weight, reps: reps)
-        if vol <= 0 { return false }
+    func updateIfNeeded(exerciseId: UUID, weight: Double, achievedAt: Date = Date()) throws -> Bool {
+        guard weight > 0 else { return false }
 
         var descriptor = FetchDescriptor<PersonalRecord>(
             predicate: #Predicate<PersonalRecord> { $0.exerciseId == exerciseId }
@@ -60,13 +90,13 @@ final class PersonalRecordService {
         let existing = try modelContext.fetch(descriptor).first
 
         if let ex = existing {
-            if vol <= ex.volume { return false }
+            if weight < ex.weight { return false }
+            if weight == ex.weight && achievedAt <= ex.achievedAt { return false }
             ex.weight = weight
-            ex.reps = reps
-            ex.volume = vol
+            ex.volume = weight
             ex.achievedAt = achievedAt
         } else {
-            let pr = PersonalRecord(exerciseId: exerciseId, weight: weight, reps: reps, volume: vol, achievedAt: achievedAt)
+            let pr = PersonalRecord(exerciseId: exerciseId, weight: weight, volume: weight, achievedAt: achievedAt)
             modelContext.insert(pr)
         }
         try modelContext.save()

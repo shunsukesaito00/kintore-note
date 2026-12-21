@@ -2,31 +2,20 @@ import SwiftUI
 import SwiftData
 import Charts
 
-/// 種目別タブ: 登録種目を一覧（株アプリ風の行＋スパークライン）で表示
+/// 種目別タブ: 登録種目を一覧とミニチャートで表示
 struct GrowthExerciseTab: View {
     let viewModel: StatisticsViewModel
     let weightUnit: String
 
-    @Environment(\.modelContext) private var modelContext
-    @State private var selectedPeriod: ExerciseTrendPeriod = .sixMonths
-
     var body: some View {
         ScrollView {
             VStack(spacing: AppTheme.sectionBlockSpacing) {
-                periodPicker
-                if viewModel.allExercises.isEmpty {
-                    Text(String(localized: "growth_exercise_no_data"))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, AppTheme.spacingLG)
+                headerCard
+                if viewModel.exerciseGrowthSnapshots.isEmpty {
+                    emptyCard
                 } else {
-                    ForEach(viewModel.allExercises, id: \.id) { ex in
-                        ExerciseStockRow(
-                            exercise: ex,
-                            displayWeightUnit: weightUnit,
-                            period: selectedPeriod
-                        )
-                        .environment(\.modelContext, modelContext)
+                    ForEach(viewModel.exerciseGrowthSnapshots) { snapshot in
+                        ExerciseGrowthCard(snapshot: snapshot, displayWeightUnit: weightUnit)
                     }
                 }
             }
@@ -37,104 +26,141 @@ struct GrowthExerciseTab: View {
         .background(AppTheme.appBackground)
     }
 
-    private var periodPicker: some View {
-        HStack(spacing: 0) {
-            ForEach(ExerciseTrendPeriod.allCases, id: \.self) { period in
-                let isSelected = selectedPeriod == period
-                Button {
-                    selectedPeriod = period
-                } label: {
-                    Text(period.displayName)
-                        .font(AppTheme.captionTypographyFont)
-                        .foregroundStyle(isSelected ? .white : AppTheme.secondaryText)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .frame(maxWidth: .infinity)
-                        .background(isSelected ? AppTheme.accent : Color.clear)
-                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius))
-                }
-                .buttonStyle(.plain)
+    private var headerCard: some View {
+        SectionCard {
+            VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
+                SectionHeaderView(title: "種目ごとの成長")
+                Text("最大重量、直近記録、実施回数を種目ごとに確認できます。気になる種目をタップすると詳細グラフへ進みます。")
+                    .font(AppTheme.captionTypographyFont)
+                    .foregroundStyle(AppTheme.secondaryText)
             }
         }
-        .padding(3)
-        .background(AppTheme.inputFill)
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius + 3))
+    }
+
+    private var emptyCard: some View {
+        SectionCard {
+            VStack(spacing: AppTheme.spacingSM) {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .font(.title2)
+                    .foregroundStyle(AppTheme.tertiaryText)
+                Text("まだ種目別の成長データがありません")
+                    .font(AppTheme.bodySemiboldFont)
+                    .foregroundStyle(AppTheme.primaryText)
+                Text("記録を追加すると、種目ごとの推移がここに表示されます。")
+                    .font(AppTheme.captionTypographyFont)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+        }
     }
 }
 
-private struct ExerciseStockRow: View {
-    let exercise: Exercise
+private struct ExerciseGrowthCard: View {
+    let snapshot: StatisticsViewModel.ExerciseGrowthSnapshot
     let displayWeightUnit: String
-    let period: ExerciseTrendPeriod
-
-    @Environment(\.modelContext) private var modelContext
-    @State private var detailVM = ExerciseDetailViewModel()
 
     var body: some View {
-        NavigationLink(value: ExerciseNavLinkTarget(id: exercise.id, name: exercise.name)) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(exercise.name)
-                        .font(AppTheme.bodySemiboldFont)
-                        .foregroundStyle(AppTheme.primaryText)
-                        .lineLimit(2)
-                    if detailVM.kpi.executionCount > 0, usesLoad {
-                        HStack(spacing: 6) {
-                            Text(String(localized: "growth_stock_max_weight"))
-                                .font(.caption2)
-                                .foregroundStyle(AppTheme.tertiaryText)
-                            Text(formattedMaxWeight(detailVM.kpi.maxWeight))
-                                .font(.system(.subheadline, design: .rounded).weight(.bold))
-                                .foregroundStyle(AppTheme.accent)
+        NavigationLink(value: ExerciseNavLinkTarget(id: snapshot.exerciseId, name: snapshot.name)) {
+            SectionCard {
+                VStack(alignment: .leading, spacing: AppTheme.spacingMD) {
+                    HStack(alignment: .top, spacing: AppTheme.spacingSM) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(snapshot.name)
+                                .font(AppTheme.bodySemiboldFont)
+                                .foregroundStyle(AppTheme.primaryText)
+                                .lineLimit(2)
+                            Text(snapshot.bodyPart)
+                                .font(AppTheme.captionTypographyFont)
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 4) {
+                            Text(primaryMaxValue)
+                                .font(.system(.title3, design: .rounded).weight(.bold))
+                                .foregroundStyle(AppTheme.primaryText)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
+                            Text(changeText)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(changeColor)
+                        }
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.tertiaryText)
                     }
+
+                    HStack(spacing: AppTheme.spacingSM) {
+                        metric(title: "直近", value: recentValue)
+                        metric(title: "実施", value: "\(snapshot.executionCount)回")
+                        metric(title: "更新", value: changeText)
+                    }
+
+                    miniChart
                 }
-                Spacer(minLength: 8)
-                miniChart
             }
-            .padding(AppTheme.memoCardPadding)
-            .background(AppTheme.memoRecordSurface)
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                    .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
-            )
         }
         .buttonStyle(.plain)
-        .task(id: exercise.id) {
-            reload()
-        }
-        .onChange(of: period) { _, _ in
-            reload()
+    }
+
+    private var primaryMaxValue: String {
+        switch snapshot.kind {
+        case .strength, .weightedBodyweight:
+            return "\(displayWeight(snapshot.maxWeightKg))\(displayWeightUnit)"
+        case .time:
+            let maxSeconds = snapshot.trendPoints.map(\.sessionMaxDurationSeconds).max() ?? 0
+            return AppFormatters.formatDuration(seconds: maxSeconds)
+        case .cardio:
+            let maxMeters = snapshot.trendPoints.map(\.sessionMaxDistanceMeters).max() ?? 0
+            return "\(AppFormatters.formatWeightNumber(maxMeters / 1000))km"
         }
     }
 
-    private var usesLoad: Bool {
-        ExerciseKind(stored: exercise.exerciseKind).usesLoadVolume
-    }
-
-    private func reload() {
-        detailVM.load(
-            modelContext: modelContext,
-            exerciseId: exercise.id,
-            start: period.startDate()
-        )
-    }
-
-    private func formattedMaxWeight(_ kg: Double) -> String {
-        if displayWeightUnit == "lb" {
-            return "\(AppFormatters.formatWeightNumber(AppFormatters.kilogramsToPounds(kg)))\(displayWeightUnit)"
+    private var recentValue: String {
+        switch snapshot.kind {
+        case .strength, .weightedBodyweight:
+            return "\(displayWeight(snapshot.recentWeightKg))\(displayWeightUnit)"
+        case .time:
+            let seconds = snapshot.trendPoints.last?.sessionMaxDurationSeconds ?? 0
+            return AppFormatters.formatDuration(seconds: seconds)
+        case .cardio:
+            let meters = snapshot.trendPoints.last?.sessionTotalDistanceMeters ?? 0
+            return "\(AppFormatters.formatWeightNumber(meters / 1000))km"
         }
-        return "\(AppFormatters.formatWeightNumber(kg))\(displayWeightUnit)"
+    }
+
+    private var changeText: String {
+        guard snapshot.trendPoints.count >= 2 else { return "NEW" }
+        let points = snapshot.trendPoints
+        switch snapshot.kind {
+        case .strength, .weightedBodyweight:
+            let latest = displayYWeight(points.last?.maxWeight ?? 0)
+            let previous = displayYWeight(points.dropLast().last?.maxWeight ?? 0)
+            let delta = latest - previous
+            return "\(delta >= 0 ? "+" : "")\(AppFormatters.formatWeightNumber(delta))\(displayWeightUnit)"
+        case .time:
+            let latest = points.last?.sessionMaxDurationSeconds ?? 0
+            let previous = points.dropLast().last?.sessionMaxDurationSeconds ?? 0
+            let delta = latest - previous
+            return "\(delta >= 0 ? "+" : "")\(delta)秒"
+        case .cardio:
+            let latest = points.last?.sessionMaxDistanceMeters ?? 0
+            let previous = points.dropLast().last?.sessionMaxDistanceMeters ?? 0
+            let delta = (latest - previous) / 1000
+            return "\(delta >= 0 ? "+" : "")\(AppFormatters.formatWeightNumber(delta))km"
+        }
+    }
+
+    private var changeColor: Color {
+        changeText.hasPrefix("-") ? AppTheme.destructive : AppTheme.accent
     }
 
     @ViewBuilder
     private var miniChart: some View {
-        let points = detailVM.trendPoints
-        let kind = ExerciseKind(stored: exercise.exerciseKind)
+        let points = snapshot.trendPoints
         if points.isEmpty {
-            Color.clear.frame(width: 100, height: 44)
-        } else if kind.usesLoadVolume {
+            Color.clear.frame(height: 48)
+        } else if snapshot.kind.usesLoadVolume {
             Chart(points) { p in
                 LineMark(
                     x: .value("Date", p.date),
@@ -142,7 +168,7 @@ private struct ExerciseStockRow: View {
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(AppTheme.accent)
-                AreaMark(
+                    AreaMark(
                     x: .value("Date", p.date),
                     y: .value("W", displayYWeight(p.maxWeight))
                 )
@@ -153,27 +179,80 @@ private struct ExerciseStockRow: View {
                         startPoint: .top,
                         endPoint: .bottom
                     )
-                )
+                    )
+                if p.date == points.last?.date {
+                    PointMark(
+                        x: .value("Date", p.date),
+                        y: .value("W", displayYWeight(p.maxWeight))
+                    )
+                    .foregroundStyle(AppTheme.accent)
+                    .symbolSize(54)
+                }
             }
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
-            .frame(width: 100, height: 44)
+            .frame(height: 64)
         } else {
             Chart(points) { p in
+                AreaMark(
+                    x: .value("Date", p.date),
+                    y: .value("V", nonLoadYValue(p))
+                )
+                .interpolationMethod(.catmullRom)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [AppTheme.accentSecondary.opacity(0.28), AppTheme.accentSecondary.opacity(0.02)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
                 LineMark(
                     x: .value("Date", p.date),
-                    y: .value("V", p.totalVolume)
+                    y: .value("V", nonLoadYValue(p))
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(AppTheme.accentSecondary)
+                .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
             }
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
-            .frame(width: 100, height: 44)
+            .frame(height: 64)
         }
+    }
+
+    private func metric(title: String, value: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(.subheadline, design: .rounded).weight(.bold))
+                .foregroundStyle(AppTheme.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(AppTheme.secondaryText)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, AppTheme.spacingSM)
+        .background(AppTheme.memoInputCellFill)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius, style: .continuous))
     }
 
     private func displayYWeight(_ kg: Double) -> Double {
         displayWeightUnit == "lb" ? AppFormatters.kilogramsToPounds(kg) : kg
+    }
+
+    private func displayWeight(_ kg: Double) -> String {
+        AppFormatters.formatWeightNumber(displayYWeight(kg))
+    }
+
+    private func nonLoadYValue(_ point: ExerciseTrendPointDTO) -> Double {
+        switch snapshot.kind {
+        case .time:
+            return Double(point.sessionMaxDurationSeconds)
+        case .cardio:
+            return point.sessionTotalDistanceMeters
+        case .strength, .weightedBodyweight:
+            return point.totalVolume
+        }
     }
 }

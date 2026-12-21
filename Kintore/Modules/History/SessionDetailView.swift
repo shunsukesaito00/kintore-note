@@ -24,10 +24,9 @@ struct SessionDetailView: View {
     @AppStorage(AppTheme.weightUnitStorageKey) private var weightUnit: String = "kg"
     @Environment(\.modelContext) private var modelContext
 
-    /// 表示中のセッションID。履歴から「もう一度記録」で保存した直後に新セッションへ切り替える。
+    /// 表示中のセッションID。
     @State private var activeSessionId: UUID
     @State private var viewModel = SessionDetailViewModel()
-    @State private var repeatDraft: WorkoutSessionDraft?
     @State private var shareDraft: ShareDraft?
     @State private var exportFileURL: URL?
     @State private var shareImagePayload: IdentifiableShareImage?
@@ -55,74 +54,54 @@ struct SessionDetailView: View {
         .toolbar {
             if let s = viewModel.session {
                 ToolbarItem(placement: .primaryAction) {
-                    HStack(spacing: AppTheme.spacingMD) {
+                    Menu {
                         Button {
-                            startRepeatFromSession()
+                            exportSessionCSV(session: s)
                         } label: {
-                            Label(String(localized: "session_repeat_record"), systemImage: "arrow.counterclockwise")
+                            Label(String(localized: "export_csv_session"), systemImage: "doc.plaintext")
                         }
-                        .accessibilityLabel(String(localized: "session_repeat_record"))
-
-                        Menu {
-                            Button {
-                                exportSessionCSV(session: s)
-                            } label: {
-                                Label(String(localized: "export_csv_session"), systemImage: "doc.plaintext")
-                            }
-                            Divider()
-                            Button(String(localized: "session_share_session_card")) {
-                                shareDraft = ShareDraft(kind: "session", text: ShareCardComposer.sessionCardText(session: s, weightUnit: weightUnit))
-                            }
-                            Button(String(localized: "session_share_pr_card")) {
-                                shareDraft = ShareDraft(kind: "pr", text: ShareCardComposer.prCardText(session: s, weightUnit: weightUnit))
-                            }
-                            Button(String(localized: "session_share_monthly_report")) {
-                                shareDraft = ShareDraft(
-                                    kind: "monthly",
-                                    text: ShareCardComposer.monthlyCardText(
-                                        modelContext: modelContext,
-                                        monthDate: s.startedAt,
-                                        weightUnit: weightUnit
-                                    )
+                        Divider()
+                        Button(String(localized: "session_share_session_card")) {
+                            shareDraft = ShareDraft(kind: "session", text: ShareCardComposer.sessionCardText(session: s, weightUnit: weightUnit))
+                        }
+                        Button(String(localized: "session_share_pr_card")) {
+                            shareDraft = ShareDraft(kind: "pr", text: ShareCardComposer.prCardText(session: s, weightUnit: weightUnit))
+                        }
+                        Button(String(localized: "session_share_monthly_report")) {
+                            shareDraft = ShareDraft(
+                                kind: "monthly",
+                                text: ShareCardComposer.monthlyCardText(
+                                    modelContext: modelContext,
+                                    monthDate: s.startedAt,
+                                    weightUnit: weightUnit
                                 )
-                            }
-                            Divider()
-                            Button {
-                                presentShareCardImage(text: ShareCardComposer.sessionCardText(session: s, weightUnit: weightUnit), analyticsKind: "session_image")
-                            } label: {
-                                Label(String(localized: "session_share_session_card_image"), systemImage: "photo")
-                            }
-                            Button {
-                                presentShareCardImage(text: ShareCardComposer.prCardText(session: s, weightUnit: weightUnit), analyticsKind: "pr_image")
-                            } label: {
-                                Label(String(localized: "session_share_pr_card_image"), systemImage: "photo")
-                            }
-                            Button {
-                                presentShareCardImage(
-                                    text: ShareCardComposer.monthlyCardText(modelContext: modelContext, monthDate: s.startedAt, weightUnit: weightUnit),
-                                    analyticsKind: "monthly_image"
-                                )
-                            } label: {
-                                Label(String(localized: "session_share_monthly_report_image"), systemImage: "photo")
-                            }
+                            )
+                        }
+                        Divider()
+                        Button {
+                            presentShareCardImage(text: ShareCardComposer.sessionCardText(session: s, weightUnit: weightUnit), analyticsKind: "session_image")
                         } label: {
-                            Image(systemName: "square.and.arrow.up")
+                            Label(String(localized: "session_share_session_card_image"), systemImage: "photo")
                         }
-                        .accessibilityLabel(String(localized: "session_share_a11y_menu"))
+                        Button {
+                            presentShareCardImage(text: ShareCardComposer.prCardText(session: s, weightUnit: weightUnit), analyticsKind: "pr_image")
+                        } label: {
+                            Label(String(localized: "session_share_pr_card_image"), systemImage: "photo")
+                        }
+                        Button {
+                            presentShareCardImage(
+                                text: ShareCardComposer.monthlyCardText(modelContext: modelContext, monthDate: s.startedAt, weightUnit: weightUnit),
+                                analyticsKind: "monthly_image"
+                            )
+                        } label: {
+                            Label(String(localized: "session_share_monthly_report_image"), systemImage: "photo")
+                        }
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
                     }
+                    .accessibilityLabel(String(localized: "session_share_a11y_menu"))
                 }
             }
-        }
-        .fullScreenCover(item: $repeatDraft) { draft in
-            WorkoutRecordView(
-                draft: draft,
-                onDismiss: { repeatDraft = nil },
-                onSaveSuccess: { newSessionId in
-                    repeatDraft = nil
-                    activeSessionId = newSessionId
-                }
-            )
-            .environment(\.modelContext, modelContext)
         }
         .onAppear { loadSession() }
         .onChange(of: activeSessionId) { _, _ in
@@ -152,11 +131,6 @@ struct SessionDetailView: View {
         }
     }
 
-    private func startRepeatFromSession() {
-        guard let s = viewModel.session, let draft = WorkoutSessionDraft(repeating: s) else { return }
-        repeatDraft = draft
-    }
-
     private func loadSession() {
         viewModel.load(sessionId: activeSessionId, modelContext: modelContext)
     }
@@ -179,23 +153,13 @@ struct SessionDetailView: View {
                                 MetricChip(text: AppFormatters.formatDuration(seconds: d))
                             }
                             MetricChip(text: "\(viewModel.summary.exerciseCount)\(String(localized: "unit_exercises"))")
-                            MetricChip(text: "\(viewModel.summary.setCount)\(String(localized: "unit_sets"))")
                             MetricChip(text: "\(AppFormatters.formatWeightNumber(viewModel.summary.totalVolume))\(weightUnit)")
                         }
                         if viewModel.summary.exerciseCount > 0 {
-                            let avgWeight = viewModel.summary.totalVolume / max(1, Double(viewModel.summary.setCount))
                             VStack(spacing: AppTheme.spacingSM) {
                                 InlineStatView(
                                     label: String(localized: "session_detail_total_volume_label"),
                                     value: "\(AppFormatters.formatWeightNumber(viewModel.summary.totalVolume))\(weightUnit)"
-                                )
-                                InlineStatView(
-                                    label: String(localized: "session_detail_total_reps"),
-                                    value: "\(viewModel.summary.repCount)\(String(localized: "unit_reps"))"
-                                )
-                                InlineStatView(
-                                    label: String(localized: "session_detail_avg_per_set"),
-                                    value: "\(AppFormatters.formatWeightNumber(avgWeight))\(weightUnit)"
                                 )
                             }
                         }
@@ -264,7 +228,7 @@ struct SessionDetailView: View {
                             .foregroundStyle(AppTheme.primaryText)
                             .lineLimit(1)
                         Spacer()
-                        Text("\(AppFormatters.formatWeightNumber(pair.0.weight))\(weightUnit) × \(pair.0.reps)\(String(localized: "unit_reps"))")
+                        Text("\(AppFormatters.formatWeightNumber(pair.0.weight))\(weightUnit)")
                             .font(AppTheme.bodySemiboldFont)
                             .foregroundStyle(AppTheme.accent)
                     }

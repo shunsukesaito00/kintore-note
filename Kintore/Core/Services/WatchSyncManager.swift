@@ -44,7 +44,7 @@ extension WatchSyncManager: WCSessionDelegate {
     func sessionDidBecomeInactive(_ session: WCSession) {}
     func sessionDidDeactivate(_ session: WCSession) {}
 
-    /// Watch の「セット完了」または「重量・回数を送って完了」受信。
+    /// Watch の「セット完了」または「重量を送って完了」受信。
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
         switch message["action"] as? String {
         case "setComplete":
@@ -52,18 +52,17 @@ extension WatchSyncManager: WCSessionDelegate {
                 NotificationCenter.default.post(name: WatchSyncManager.setCompleteRequestNotification, object: nil)
             }
             replyHandler(["ok": true])
-        case "setWeightRepsComplete":
+        case "setWeightComplete", "setWeightRepsComplete":
             let w = Self.extractDouble(message["weightKg"]) ?? 0
-            let r = message["reps"] as? Int ?? (message["reps"] as? NSNumber)?.intValue ?? 0
-            guard w > 0, r > 0 else {
+            guard w > 0 else {
                 replyHandler(["ok": false, "error": "invalid"])
                 return
             }
             DispatchQueue.main.async {
                 NotificationCenter.default.post(
-                    name: WatchSyncManager.weightRepsCompleteRequestNotification,
+                    name: WatchSyncManager.weightCompleteRequestNotification,
                     object: nil,
-                    userInfo: ["weightKg": w, "reps": r]
+                    userInfo: ["weightKg": w]
                 )
             }
             replyHandler(["ok": true])
@@ -79,15 +78,14 @@ extension WatchSyncManager: WCSessionDelegate {
             DispatchQueue.main.async {
                 NotificationCenter.default.post(name: WatchSyncManager.setCompleteRequestNotification, object: nil)
             }
-        case "setWeightRepsComplete":
+        case "setWeightComplete", "setWeightRepsComplete":
             let w = Self.extractDouble(userInfo["weightKg"]) ?? 0
-            let r = userInfo["reps"] as? Int ?? (userInfo["reps"] as? NSNumber)?.intValue ?? 0
-            guard w > 0, r > 0 else { return }
+            guard w > 0 else { return }
             DispatchQueue.main.async {
                 NotificationCenter.default.post(
-                    name: WatchSyncManager.weightRepsCompleteRequestNotification,
+                    name: WatchSyncManager.weightCompleteRequestNotification,
                     object: nil,
-                    userInfo: ["weightKg": w, "reps": r]
+                    userInfo: ["weightKg": w]
                 )
             }
         default:
@@ -105,7 +103,7 @@ extension WatchSyncManager: WCSessionDelegate {
 
 extension WatchSyncManager {
     static let setCompleteRequestNotification = Notification.Name("WatchSyncManager.setCompleteRequest")
-    /// userInfo: `weightKg` (Double), `reps` (Int)。記録画面が前面のときのみ ViewModel が処理する。
-    static let weightRepsCompleteRequestNotification = Notification.Name("WatchSyncManager.weightRepsComplete")
+    /// userInfo: `weightKg` (Double)。記録画面が前面のときのみ ViewModel が処理する。
+    static let weightCompleteRequestNotification = Notification.Name("WatchSyncManager.weightComplete")
 }
 #endif

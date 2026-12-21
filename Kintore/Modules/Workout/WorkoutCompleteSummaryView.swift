@@ -84,14 +84,21 @@ struct WorkoutCompleteSummaryView: View {
         VStack(spacing: AppTheme.spacingMD) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 56))
-                .foregroundStyle(AppTheme.accent)
+                .foregroundStyle(AppTheme.success)
                 .symbolRenderingMode(.hierarchical)
             Text(String(localized: "complete_summary_congrats"))
                 .font(AppTheme.titleFont)
                 .foregroundStyle(AppTheme.primaryText)
+            Text("Small win, big momentum")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, AppTheme.spacingLG)
+        .background(
+            RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
+                .fill(AppTheme.accentSoft.opacity(0.45))
+        )
     }
 
     private func summaryMetrics(_ s: SessionSummaryDTO) -> some View {
@@ -99,10 +106,6 @@ struct WorkoutCompleteSummaryView: View {
             VStack(spacing: AppTheme.spacingMD) {
                 HStack(spacing: 0) {
                     metricBlock(icon: "figure.strengthtraining.traditional", value: "\(s.exerciseCount)", label: String(localized: "complete_summary_exercises"))
-                    metricDivider
-                    metricBlock(icon: "number", value: "\(s.setCount)", label: String(localized: "complete_summary_sets"))
-                    metricDivider
-                    metricBlock(icon: "repeat", value: "\(s.repCount)", label: String(localized: "complete_summary_reps"))
                 }
                 HStack(spacing: 0) {
                     metricBlock(
@@ -110,8 +113,8 @@ struct WorkoutCompleteSummaryView: View {
                         value: AppFormatters.formatWeightNumber(s.totalVolume),
                         label: weightUnit
                     )
-                    metricDivider
-                    if let dur = s.durationSeconds {
+                    if !isSimpleMaxSummary, let dur = s.durationSeconds {
+                        metricDivider
                         metricBlock(icon: "clock.fill", value: AppFormatters.formatDuration(seconds: dur), label: String(localized: "complete_summary_duration"))
                     }
                 }
@@ -145,11 +148,19 @@ struct WorkoutCompleteSummaryView: View {
             HStack(spacing: AppTheme.spacingSM) {
                 Image(systemName: "trophy.fill")
                     .font(.title2)
-                    .foregroundStyle(AppTheme.accent)
+                    .foregroundStyle(AppTheme.warning)
                     .symbolEffect(.bounce, value: prCelebrationShown)
                 Text(String(localized: "complete_summary_pr_title"))
                     .font(AppTheme.bodySemiboldFont)
                     .foregroundStyle(AppTheme.primaryText)
+                Spacer(minLength: 0)
+                Text("+\(newPRs.count)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(AppTheme.warning)
+                    .clipShape(Capsule())
             }
             ForEach(newPRs, id: \.0.id) { pr, name in
                 HStack {
@@ -158,7 +169,7 @@ struct WorkoutCompleteSummaryView: View {
                         .foregroundStyle(AppTheme.primaryText)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(AppFormatters.formatWeightNumber(pr.weight))\(weightUnit) × \(pr.reps)\(String(localized: "unit_reps"))")
+                    Text("\(AppFormatters.formatWeightNumber(pr.weight))\(weightUnit)")
                         .font(AppTheme.bodySemiboldFont)
                         .foregroundStyle(AppTheme.accent)
                 }
@@ -166,11 +177,17 @@ struct WorkoutCompleteSummaryView: View {
             }
         }
         .padding(AppTheme.memoCardPadding)
-        .background(AppTheme.accentSoft.opacity(0.5))
+        .background(
+            LinearGradient(
+                colors: [AppTheme.warning.opacity(0.18), AppTheme.accentSoft.opacity(0.38)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        )
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                .stroke(AppTheme.accent.opacity(0.35), lineWidth: AppTheme.cardStrokeWidth * 2)
+                .stroke(AppTheme.warning.opacity(0.35), lineWidth: AppTheme.cardStrokeWidth * 2)
         )
         .scaleEffect(reduceMotion ? 1.0 : (prCelebrationShown ? 1.0 : 0.92))
         .animation(AppTheme.animationCelebration(reduceMotion: reduceMotion), value: prCelebrationShown)
@@ -185,14 +202,14 @@ struct WorkoutCompleteSummaryView: View {
     private func exerciseBestSets(_ session: WorkoutSession) -> some View {
         let exercises = session.workoutExercises.sorted { $0.orderIndex < $1.orderIndex }
         return VStack(alignment: .leading, spacing: AppTheme.spacingSM) {
-            Text(String(localized: "complete_summary_best_sets"))
+            Text(String(localized: isSimpleMaxSummary ? "complete_summary_best_max" : "complete_summary_best_sets"))
                 .font(AppTheme.bodySemiboldFont)
                 .foregroundStyle(AppTheme.primaryText)
             ForEach(exercises, id: \.id) { we in
                 let sets = we.sets.sorted { $0.orderIndex < $1.orderIndex }
                 let exKind = ExerciseKind(stored: we.exercise?.exerciseKind)
-                let bestSet = sets.filter { $0.weight != nil && $0.reps != nil }
-                    .max(by: { VolumeCalculator.volume(weight: $0.weight, reps: $0.reps) < VolumeCalculator.volume(weight: $1.weight, reps: $1.reps) })
+                let bestSet = sets.filter { ($0.weight ?? 0) > 0 }
+                    .max(by: { ($0.weight ?? 0) < ($1.weight ?? 0) })
                 HStack {
                     Text(we.exercise?.name ?? "—")
                         .font(AppTheme.bodyTypographyFont)
@@ -200,7 +217,7 @@ struct WorkoutCompleteSummaryView: View {
                         .lineLimit(1)
                     Spacer()
                     if exKind.usesLoadVolume, let best = bestSet {
-                        Text("\(AppFormatters.formatWeightNumericOnly(best.weight))\(weightUnit) × \(best.reps ?? 0)\(String(localized: "unit_reps"))")
+                        Text("\(AppFormatters.formatWeightNumericOnly(best.weight))\(weightUnit)")
                             .font(AppTheme.bodySemiboldFont)
                             .foregroundStyle(AppTheme.accent)
                     } else if exKind == .time, let best = bestSet {
@@ -208,9 +225,11 @@ struct WorkoutCompleteSummaryView: View {
                             .font(AppTheme.bodySemiboldFont)
                             .foregroundStyle(AppTheme.accent)
                     }
-                    Text("\(sets.count)\(String(localized: "unit_sets_short"))")
-                        .font(AppTheme.captionTypographyFont)
-                        .foregroundStyle(AppTheme.tertiaryText)
+                    if !isSimpleMaxSummary {
+                        Text("\(sets.count)\(String(localized: "unit_sets_short"))")
+                            .font(AppTheme.captionTypographyFont)
+                            .foregroundStyle(AppTheme.tertiaryText)
+                    }
                 }
                 .padding(.vertical, AppTheme.spacingXS)
                 if we.id != exercises.last?.id {
@@ -226,6 +245,13 @@ struct WorkoutCompleteSummaryView: View {
                 .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
         )
         .appSubtleElevatedShadow()
+    }
+
+    private var isSimpleMaxSummary: Bool {
+        guard let session else { return true }
+        let exercises = session.workoutExercises
+        guard !exercises.isEmpty else { return true }
+        return exercises.allSatisfy { $0.sets.count <= 1 }
     }
 
     private func loadSession() {

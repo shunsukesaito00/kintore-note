@@ -1,16 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    " × " : {
-
-    },
     "—" : {
 
     },
     "(編集中)" : {
-
-    },
-    "/%@" : {
 
     },
     "#Kintore" : {
@@ -19,13 +13,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote"
+            "value" : "#らくらく筋トレ記録"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote"
+            "value" : "#らくらく筋トレ記録"
           }
         }
       }
@@ -53,42 +47,12 @@
         }
       }
     },
-    "%@ %@ × %@%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@ × %3$@%4$@"
-          }
-        }
-      }
-    },
     "%@ %@%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ %2$@%3$@"
-          }
-        }
-      }
-    },
-    "%@ × %@%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ × %2$@%3$@"
-          }
-        }
-      }
-    },
-    "%@ × %@%@ · %@%@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ × %2$@%3$@ · %4$@%5$@ %6$@"
           }
         }
       }
@@ -123,16 +87,6 @@
         }
       }
     },
-    "%@%@ " : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@ "
-          }
-        }
-      }
-    },
     "%@%@ / %@%@" : {
       "localizations" : {
         "en" : {
@@ -153,52 +107,12 @@
         }
       }
     },
-    "%@%@ × %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@ × %3$@"
-          }
-        }
-      }
-    },
-    "%@%@ × %@%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@ × %3$@%4$@"
-          }
-        }
-      }
-    },
-    "%@%@ × %@回" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@ × %3$@回"
-          }
-        }
-      }
-    },
     "%@%@%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@%2$@%3$@"
-          }
-        }
-      }
-    },
-    "%@%@×%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@×%3$@"
           }
         }
       }
@@ -213,13 +127,10 @@
         }
       }
     },
-    "%@%% " : {
+    "%@回" : {
 
     },
-    "%@秒" : {
-
-    },
-    "× %@" : {
+    "+%@" : {
 
     },
     "a11y_generic_button_hint" : {
@@ -381,7 +292,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easy Strength Log"
+            "value" : "Rakuraku Kintore Log"
           }
         },
         "ja" : {
@@ -2183,13 +2094,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal best is the set with the highest volume (weight × reps)."
+            "value" : "Personal best is the highest weight recorded for this exercise."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PR（自己ベスト）は「1セットの挙上量（重量×回数）」が最大の記録です。"
+            "value" : "PR（自己ベスト）は、その種目で記録した最大重量です。"
           }
         }
       }
@@ -2200,13 +2111,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Days when your best single-set volume in this exercise exceeded all prior sessions in the selected period (running max)."
+            "value" : "Days when your max weight for this exercise exceeded all prior records in the selected period."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択した期間内で、当該種目の「1セットあたりの最大体積（重量×回数）」が過去の自己ベストを更新した日です。"
+            "value" : "選択した期間内で、当該種目の最大重量が過去の自己ベストを更新した日です。"
           }
         }
       }
@@ -2387,13 +2298,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strength (weight × reps)"
+            "value" : "Strength (max weight)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "筋トレ（重量×回）"
+            "value" : "筋トレ（最大重量）"
           }
         }
       }
@@ -3231,6 +3142,23 @@
         }
       }
     },
+    "growth_overview_body_balance_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body-part balance"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部位バランス"
+          }
+        }
+      }
+    },
     "growth_overview_consecutive" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3333,6 +3261,23 @@
         }
       }
     },
+    "growth_overview_menu_density_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu density per workout"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回あたりのメニュー密度"
+          }
+        }
+      }
+    },
     "growth_overview_monthly_sessions" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3363,6 +3308,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月間ボリューム"
+          }
+        }
+      }
+    },
+    "growth_overview_no_data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだデータがありません"
           }
         }
       }
@@ -3418,6 +3380,23 @@
         }
       }
     },
+    "growth_overview_total_growth_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overall growth snapshot"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全体の成長スナップショット"
+          }
+        }
+      }
+    },
     "growth_overview_training_days" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3431,6 +3410,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "実施日数"
+          }
+        }
+      }
+    },
+    "growth_overview_undertrained_fmt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low-volume parts: %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足しやすい部位: %1$@"
           }
         }
       }
@@ -4206,13 +4202,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By exercise"
+            "value" : "Exercises"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "種目別"
+            "value" : "種目"
           }
         }
       }
@@ -4223,13 +4219,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overview"
+            "value" : "Overall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "概要"
+            "value" : "全体"
           }
         }
       }
@@ -4240,13 +4236,47 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Records"
+            "value" : "Daily"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録"
+            "value" : "日別"
+          }
+        }
+      }
+    },
+    "growth_trends_exercise_max_empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No per-exercise max trends yet. Log maxes on Home to see them here."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種目別のMAX推移はまだありません。ホームで最大値を記録すると表示されます。"
+          }
+        }
+      }
+    },
+    "growth_trends_exercise_max_list_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise maxes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種目別MAX"
           }
         }
       }
@@ -4319,6 +4349,40 @@
         }
       }
     },
+    "history_day_max_empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No maxes recorded on this day."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日の最大値記録はありません。"
+          }
+        }
+      }
+    },
+    "history_day_max_section" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maxes this day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日の最大値"
+          }
+        }
+      }
+    },
     "history_empty_all" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4366,6 +4430,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべて"
+          }
+        }
+      }
+    },
+    "history_max_time_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %d min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %d分"
+          }
+        }
+      }
+    },
+    "history_max_weight_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %1$@%2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %1$@%2$@"
           }
         }
       }
@@ -4438,6 +4536,40 @@
         }
       }
     },
+    "history_session_detail_link" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session details"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション詳細"
+          }
+        }
+      }
+    },
+    "history_session_detail_link_n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session details %d"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション詳細 %d"
+          }
+        }
+      }
+    },
     "history_streak_status" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4451,6 +4583,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連続 %lld 週トレーニング中"
+          }
+        }
+      }
+    },
+    "history_timeline_max_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max log"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大値ログ"
           }
         }
       }
@@ -4693,6 +4842,74 @@
         }
       }
     },
+    "home_growth_teaser_a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open growth dashboard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成長ダッシュボードを開く"
+          }
+        }
+      }
+    },
+    "home_growth_teaser_empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See trends for each exercise's max over time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種目ごとの最大値の推移を確認できます"
+          }
+        }
+      }
+    },
+    "home_growth_teaser_pr_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d personal bests this week"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週のMAX更新 %d種目"
+          }
+        }
+      }
+    },
+    "home_growth_teaser_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth dashboard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成長の推移を見る"
+          }
+        }
+      }
+    },
     "home_hint_restart_plan" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4723,6 +4940,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停滞のサインかもしれません"
+          }
+        }
+      }
+    },
+    "home_incomplete_banner_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume to finish sets, or discard and keep using max-only logging."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再開してセット記録を続けるか、破棄して最大値記録のみに戻れます。"
+          }
+        }
+      }
+    },
+    "home_incomplete_banner_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfinished detailed session"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了の詳細記録があります"
+          }
+        }
+      }
+    },
+    "home_incomplete_discard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破棄する"
+          }
+        }
+      }
+    },
+    "home_incomplete_discard_confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破棄する"
+          }
+        }
+      }
+    },
+    "home_incomplete_discard_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This detailed session will be deleted. Today's saved maxes are kept."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細記録の下書きは削除されます。すでに保存した今日の最大値はそのまま残ります。"
+          }
+        }
+      }
+    },
+    "home_incomplete_discard_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard unfinished session?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了セッションを破棄しますか？"
+          }
+        }
+      }
+    },
+    "home_incomplete_resume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再開する"
           }
         }
       }
@@ -4761,6 +5097,57 @@
         }
       }
     },
+    "home_max_record_button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log max"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAXを記録"
+          }
+        }
+      }
+    },
+    "home_max_weight_sheet_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter today’s best weight for this exercise."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のベスト重量を入力してください。"
+          }
+        }
+      }
+    },
+    "home_max_weight_sheet_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max weight"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大重量"
+          }
+        }
+      }
+    },
     "home_memo_archive_row" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4774,6 +5161,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サマリー"
+          }
+        }
+      }
+    },
+    "home_menu_add_empty_name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a menu name."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニュー名を入力してください。"
+          }
+        }
+      }
+    },
+    "home_menu_add_failed_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not add menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューを追加できませんでした"
+          }
+        }
+      }
+    },
+    "home_menu_edit_empty_group" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No menus in this category yet. Add one below."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この部位にはまだメニューがありません。下から追加できます。"
           }
         }
       }
@@ -4897,6 +5335,23 @@
         }
       }
     },
+    "home_ready_count_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d exercises ready"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d種目入力済み"
+          }
+        }
+      }
+    },
     "home_recent_sessions_section" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4915,171 +5370,18 @@
       }
     },
     "home_simple_record_cta" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish today's log"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の記録を完了"
-          }
-        }
-      }
-    },
-    "home_max_record_button" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log max"
+            "value" : "Save today's maxes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MAXを記録"
-          }
-        }
-      }
-    },
-    "home_max_weight_sheet_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Max weight"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最大重量"
-          }
-        }
-      }
-    },
-    "home_max_weight_sheet_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter today’s best weight for this exercise."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日のベスト重量を入力してください。"
-          }
-        }
-      }
-    },
-    "home_user_menu_add_a11y" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add exercise to menu"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メニューに種目を追加"
-          }
-        }
-      }
-    },
-    "home_user_menu_toggle_a11y_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn on if you trained this exercise today."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日この種目をトレーニングした場合はオンにします。"
-          }
-        }
-      }
-    },
-    "settings_section_optional_logging" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オプション"
-          }
-        }
-      }
-    },
-    "settings_detailed_workout_entry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log sets & reps (advanced)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セット・回数で詳細に記録"
-          }
-        }
-      }
-    },
-    "settings_detailed_workout_footer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional. Use when you want per-set logging instead of max weight on Home."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意です。ホームの最大重量だけでなく、セットごとに記録したいときに使います。"
-          }
-        }
-      }
-    },
-    "settings_detailed_workout_a11y_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens full workout logging."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "従来のワークアウト記録画面を開きます。"
+            "value" : "今日の最大値を保存"
           }
         }
       }
@@ -5169,6 +5471,346 @@
         }
       }
     },
+    "home_today_card_previous_max_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best %1$@%2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回MAX %1$@%2$@"
+          }
+        }
+      }
+    },
+    "home_today_results_empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No maxes saved yet today. Enter values above and tap Finish."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ今日の最大値はありません。上で入力して記録を完了してください。"
+          }
+        }
+      }
+    },
+    "home_today_results_max_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %1$@%2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %1$@%2$@"
+          }
+        }
+      }
+    },
+    "home_today_results_pr_badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR"
+          }
+        }
+      }
+    },
+    "home_today_results_time_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %d min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %d分"
+          }
+        }
+      }
+    },
+    "home_today_results_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's maxes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の結果"
+          }
+        }
+      }
+    },
+    "home_today_training_select_title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s training"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日のトレーニングを選択"
+          }
+        }
+      }
+    },
+    "home_today_training_weight_placeholder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAX"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAX"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_a11y_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens MAX input sheet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAX入力シートを開きます"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_best_record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best record"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベスト記録"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_clear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリア"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_current_max" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s MAX"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今回の最大重量"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_no_history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No history yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "履歴がありません"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_past_max" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past MAX"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去のMAX重量"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_rank_record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past record"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去記録"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_ranking_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top 3 weights"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重量ランキング TOP3"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_recent_three" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent 3 session MAX"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近3回の最大重量"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_tap_to_input" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to input MAX"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップしてMAX入力"
+          }
+        }
+      }
+    },
+    "home_today_weight_sheet_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input MAX"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAX入力"
+          }
+        }
+      }
+    },
     "home_toolbar_settings_a11y_hint" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5203,6 +5845,23 @@
         }
       }
     },
+    "home_user_menu_add_a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add exercise to menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューに種目を追加"
+          }
+        }
+      }
+    },
     "home_user_menu_empty" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5233,6 +5892,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マイメニュー（追加した種目）"
+          }
+        }
+      }
+    },
+    "home_user_menu_toggle_a11y_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on if you trained this exercise today."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日この種目をトレーニングした場合はオンにします。"
           }
         }
       }
@@ -5583,7 +6259,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easy Strength Log"
+            "value" : "Rakuraku Kintore Log"
           }
         },
         "ja" : {
@@ -5917,6 +6593,23 @@
         }
       }
     },
+    "model_store_inmemory_title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load saved data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存データを読み込めませんでした"
+          }
+        }
+      }
+    },
     "model_store_sandbox_fallback_message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5964,23 +6657,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共有コンテナ内のデータベースを開けませんでした（%1$@）。この端末のアプリ専用領域に切り替えました。詳細: %2$@"
-          }
-        }
-      }
-    },
-    "model_store_inmemory_title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not load saved data"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存データを読み込めませんでした"
           }
         }
       }
@@ -6093,7 +6769,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easy Strength Log"
+            "value" : "Rakuraku Kintore Log"
           }
         },
         "ja" : {
@@ -6212,7 +6888,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easy Strength Log"
+            "value" : "Rakuraku Kintore Log"
           }
         },
         "ja" : {
@@ -6314,13 +6990,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick exercises and log your weight and reps."
+            "value" : "Pick an exercise and log today's max weight."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "種目を選んで、重量と回数を記録しましょう。"
+            "value" : "種目を選んで、今日の最大重量を記録しましょう。"
           }
         }
       }
@@ -6348,13 +7024,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After you log, each set shows your previous weight and reps. See your progress at a glance."
+            "value" : "After you save, your previous max weight is shown. See your progress at a glance."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録すると、次回から各セットに「前回の重量・回数」が表示されます。成長がひと目でわかります。"
+            "value" : "記録すると、次回から前回の最大重量が表示されます。成長がひと目でわかります。"
           }
         }
       }
@@ -8994,227 +9670,6 @@
         }
       }
     },
-    "settings_model_store_last_error_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last database open error (support)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直近のデータベースを開けなかった記録（サポート用）"
-          }
-        }
-      }
-    },
-    "settings_model_store_last_error_footer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shown only after a failed open. It clears when the app opens the on-device store successfully again."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "起動時に端末の保存先を開けなかった場合にのみ表示されます。正常に開けるようになると消えます。"
-          }
-        }
-      }
-    },
-    "settings_model_store_copy_error" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy error text"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エラー文をコピー"
-          }
-        }
-      }
-    },
-    "settings_model_store_erase_button" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete local database on next launch…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次回起動時にローカルDBを削除…"
-          }
-        }
-      }
-    },
-    "settings_model_store_erase_confirm_destructive" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schedule deletion"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "削除を予約"
-          }
-        }
-      }
-    },
-    "settings_model_store_erase_confirm_message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workouts and related data stored on this device may be removed. Export a backup first if you need a copy. The app will delete SwiftData files on the next cold start, then try opening a fresh store."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この端末に保存されたトレーニング記録などが消える場合があります。必要なら先にCSVエクスポート等でバックアップしてください。次回アプリを完全に終了してから起動したときに SwiftData のファイルを削除し、新しい保存先を開き直します。"
-          }
-        }
-      }
-    },
-    "settings_model_store_erase_confirm_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete local database?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカルデータベースを削除しますか？"
-          }
-        }
-      }
-    },
-    "settings_model_store_erase_scheduled_message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletion is scheduled. Fully quit the app (swipe away from the app switcher), then launch again."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "削除を予約しました。アプリを完全終了（アプリスイッチャーから上にスワイプ）してから、もう一度起動してください。"
-          }
-        }
-      }
-    },
-    "settings_model_store_erase_scheduled_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scheduled"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "予約しました"
-          }
-        }
-      }
-    },
-    "settings_model_store_migration_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This message may indicate a schema migration issue. If it persists after an update, use “Delete local database on next launch” after exporting a backup, or reinstall the app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキーマやマイグレーションに関する失敗の可能性があります。アップデート後も続く場合は、バックアップを取ったうえで「次回起動時にローカルDBを削除」を試すか、アプリの再インストールを検討してください。"
-          }
-        }
-      }
-    },
-    "settings_model_store_sandbox_active_body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The shared App Group store could not be opened, so new data is saved only inside this app’s sandbox. Data in the group container is not used in this session."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有コンテナ（App Group）のデータベースを開けなかったため、このセッションではアプリ専用領域にのみ保存しています。共有側のデータは参照していません。"
-          }
-        }
-      }
-    },
-    "settings_model_store_sandbox_active_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On-device-only store (fallback)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "端末内のみの保存（フォールバック）"
-          }
-        }
-      }
-    },
-    "settings_model_store_pending_erase_banner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local database deletion is scheduled for the next launch. Fully quit the app, then reopen."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次回起動時にローカルデータベースを削除する予定です。アプリを完全終了してから再度起動してください。"
-          }
-        }
-      }
-    },
     "settings_appearance" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9454,18 +9909,18 @@
       }
     },
     "settings_data_footer_offline_core" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Core logging works offline. Premium adds iCloud sync and CSV export; Health and Watch are optional."
+            "value" : "Workout logs are saved on this device. Core features work offline. Health and Watch are optional. Export CSV anytime from this screen."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録の基本機能はオフラインでも利用できます。プレミアムで iCloud 同期とCSV出力が利用でき、ヘルスケアやApple Watchは任意です。"
+            "value" : "記録はこの端末内に保存されます。基本機能はオフラインでも利用できます。ヘルスケアやApple Watchは任意です。CSV出力はこの画面からいつでも行えます。"
           }
         }
       }
@@ -9551,6 +10006,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記録"
+          }
+        }
+      }
+    },
+    "settings_detailed_workout_a11y_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens full workout logging."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "従来のワークアウト記録画面を開きます。"
+          }
+        }
+      }
+    },
+    "settings_detailed_workout_entry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log sets & reps (advanced)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セット・回数で詳細に記録"
+          }
+        }
+      }
+    },
+    "settings_detailed_workout_footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Use when you want per-set logging instead of max weight on Home."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意です。ホームの最大重量だけでなく、セットごとに記録したいときに使います。"
           }
         }
       }
@@ -10014,6 +10520,23 @@
         }
       }
     },
+    "settings_local_storage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved on this device"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末内に保存"
+          }
+        }
+      }
+    },
     "settings_manage_exercises_a11y_hint" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10095,6 +10618,295 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ナビ・サマリー帯・種目ヘッダを参照アプリに近い赤系にします。"
+          }
+        }
+      }
+    },
+    "settings_model_store_copy_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy error text"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラー文をコピー"
+          }
+        }
+      }
+    },
+    "settings_model_store_erase_button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete local database on next launch…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回起動時にローカルDBを削除…"
+          }
+        }
+      }
+    },
+    "settings_model_store_erase_confirm_destructive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule deletion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除を予約"
+          }
+        }
+      }
+    },
+    "settings_model_store_erase_confirm_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts and related data stored on this device may be removed. Export a backup first if you need a copy. The app will delete SwiftData files on the next cold start, then try opening a fresh store."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末に保存されたトレーニング記録などが消える場合があります。必要なら先にCSVエクスポート等でバックアップしてください。次回アプリを完全に終了してから起動したときに SwiftData のファイルを削除し、新しい保存先を開き直します。"
+          }
+        }
+      }
+    },
+    "settings_model_store_erase_confirm_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete local database?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルデータベースを削除しますか？"
+          }
+        }
+      }
+    },
+    "settings_model_store_erase_scheduled_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion is scheduled. Fully quit the app (swipe away from the app switcher), then launch again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除を予約しました。アプリを完全終了（アプリスイッチャーから上にスワイプ）してから、もう一度起動してください。"
+          }
+        }
+      }
+    },
+    "settings_model_store_erase_scheduled_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予約しました"
+          }
+        }
+      }
+    },
+    "settings_model_store_io_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wording may point to disk/SQLite corruption, a locked database, or another I/O issue. Try a full device restart first; if it persists, consider “Delete local database on next launch” after a backup."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスク・SQLite・ファイル破損・ロックなど、I/O まわりの失敗の可能性があります。まず端末の再起動を試し、続く場合はバックアップ後に「次回起動時にローカルDBの削除」を検討してください。"
+          }
+        }
+      }
+    },
+    "settings_model_store_last_error_footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown only after a failed open. It clears when the app opens the on-device store successfully again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動時に端末の保存先を開けなかった場合にのみ表示されます。正常に開けるようになると消えます。"
+          }
+        }
+      }
+    },
+    "settings_model_store_last_error_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last database open error (support)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近のデータベースを開けなかった記録（サポート用）"
+          }
+        }
+      }
+    },
+    "settings_model_store_migration_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message may indicate a schema migration issue. If it persists after an update, use “Delete local database on next launch” after exporting a backup, or reinstall the app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキーマやマイグレーションに関する失敗の可能性があります。アップデート後も続く場合は、バックアップを取ったうえで「次回起動時にローカルDBを削除」を試すか、アプリの再インストールを検討してください。"
+          }
+        }
+      }
+    },
+    "settings_model_store_pending_erase_banner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local database deletion is scheduled for the next launch. Fully quit the app, then reopen."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回起動時にローカルデータベースを削除する予定です。アプリを完全終了してから再度起動してください。"
+          }
+        }
+      }
+    },
+    "settings_model_store_permission_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wording may suggest permission, provisioning, or App Group entitlement mismatch (not definitive). Compare entitlements with the installed profile and reinstall if you recently changed signing."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "権限・プロビジョニング・App Group の不整合の可能性があります（断定ではありません）。entitlements とインストールしたプロファイルを照合し、署名変更直後なら再インストールも検討してください。"
+          }
+        }
+      }
+    },
+    "settings_model_store_primary_error_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Group store open failure (primary_app_group)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有ストアを開けなかった記録（primary_app_group）"
+          }
+        }
+      }
+    },
+    "settings_model_store_recovery_or_secondary_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery note or secondary-phase error"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復帰メモまたは二次オープン失敗"
+          }
+        }
+      }
+    },
+    "settings_model_store_sandbox_active_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shared App Group store could not be opened, so new data is saved only inside this app’s sandbox. Data in the group container is not used in this session."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有コンテナ（App Group）のデータベースを開けなかったため、このセッションではアプリ専用領域にのみ保存しています。共有側のデータは参照していません。"
+          }
+        }
+      }
+    },
+    "settings_model_store_sandbox_active_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-device-only store (fallback)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末内のみの保存（フォールバック）"
           }
         }
       }
@@ -10762,6 +11574,23 @@
         }
       }
     },
+    "settings_section_optional_logging" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オプション"
+          }
+        }
+      }
+    },
     "settings_section_premium" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10955,13 +11784,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "While you train on iPhone, your Watch can show rest time and mark sets complete."
+            "value" : "Apple Watch is not used for max-weight logging."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone で記録中、Apple Watch では休憩の残り時間やセット完了を操作できます。"
+            "value" : "最大値の記録に Apple Watch の操作は使いません。"
           }
         }
       }
@@ -11006,7 +11835,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install Easy Strength Log on your Apple Watch from the Watch app on iPhone."
+            "value" : "Install Rakuraku Kintore Log on your Apple Watch from the Watch app on iPhone."
           }
         },
         "ja" : {
@@ -11380,13 +12209,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote #MonthlyReview"
+            "value" : "#らくらく筋トレ記録 #MonthlyReview"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote #MonthlyReview"
+            "value" : "#らくらく筋トレ記録 #MonthlyReview"
           }
         }
       }
@@ -11397,13 +12226,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote #PR"
+            "value" : "#らくらく筋トレ記録 #PR"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote #PR"
+            "value" : "#らくらく筋トレ記録 #PR"
           }
         }
       }
@@ -11414,13 +12243,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote"
+            "value" : "#らくらく筋トレ記録"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "#KintoreNote"
+            "value" : "#らくらく筋トレ記録"
           }
         }
       }
@@ -11560,6 +12389,9 @@
           }
         }
       }
+    },
+    "Small win, big momentum" : {
+
     },
     "stats_a11y_body_part_chart" : {
       "extractionState" : "stale",
@@ -11907,13 +12739,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A PR is your best single‑set volume (weight × reps) per exercise."
+            "value" : "A PR is your highest recorded weight per exercise."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PR は各種目で「1セットの挙上量（重量×回数）」が最大の記録です。"
+            "value" : "PR は各種目で記録した最大重量です。"
           }
         }
       }
@@ -12213,13 +13045,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last %lld weeks — weekly sum of volume (strength exercises only)."
+            "value" : "Last %lld weeks — weekly max weight (strength exercises only)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直近%lld週・各週の合計挙上量（重量×回の種目のみ集計）"
+            "value" : "直近%lld週・各週の最大重量（筋トレ種目のみ）"
           }
         }
       }
@@ -12648,9 +13480,6 @@
           }
         }
       }
-    },
-    "WORKOUT LOG" : {
-
     },
     "workout_add_set" : {
       "extractionState" : "stale",
@@ -13451,7 +14280,7 @@
         }
       }
     },
-    "シェアする" : {
+    "カテゴリ" : {
 
     },
     "セット" : {
@@ -13463,22 +14292,34 @@
     "セット完了" : {
 
     },
+    "ホーム非表示" : {
+
+    },
+    "まだ種目別の成長データがありません" : {
+
+    },
     "メモを追加" : {
 
     },
-    "共有" : {
+    "今週の状態" : {
+
+    },
+    "最大重量、直近記録、実施回数を種目ごとに確認できます。気になる種目をタップすると詳細グラフへ進みます。" : {
+
+    },
+    "最近少なめ: %@" : {
 
     },
     "前回: %@" : {
-
-    },
-    "回" : {
 
     },
     "曜日別トレーニング回数" : {
 
     },
     "次の種目へ" : {
+
+    },
+    "直近%@週" : {
 
     },
     "直近%@週 / 合計%@日" : {
@@ -13491,14 +14332,525 @@
         }
       }
     },
+    "種目サマリー" : {
+
+    },
     "種目を追加" : {
 
     },
     "終了" : {
 
     },
+    "編集" : {
+
+    },
+    "表示できる推移データがまだありません" : {
+
+    },
+    "記録が増えると、部位ごとの比率が表示されます。" : {
+
+    },
+    "記録を追加すると、種目ごとの推移がここに表示されます。" : {
+
+    },
+    "追加" : {
+
+    },
     "週ごとの実績" : {
 
+    },
+    "complete_summary_best_max" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max weight by exercise"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種目ごとの最大重量"
+          }
+        }
+      }
+    },
+    "history_action_failed_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not update"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新できませんでした"
+          }
+        }
+      }
+    },
+    "history_delete_action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        }
+      }
+    },
+    "history_delete_confirm_action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除する"
+          }
+        }
+      }
+    },
+    "history_delete_confirm_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This day's record for the exercise will be deleted. Other days stay unchanged."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日のこの種目の記録を削除します。他の日の記録は変わりません。"
+          }
+        }
+      }
+    },
+    "history_delete_confirm_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this record?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録を削除しますか？"
+          }
+        }
+      }
+    },
+    "history_edit_action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修正"
+          }
+        }
+      }
+    },
+    "history_edit_missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The record could not be found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象の記録が見つかりません。"
+          }
+        }
+      }
+    },
+    "history_edit_time_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分"
+          }
+        }
+      }
+    },
+    "history_edit_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit max record"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大値を修正"
+          }
+        }
+      }
+    },
+    "home_today_card_empty_badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not entered"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未入力"
+          }
+        }
+      }
+    },
+    "home_today_card_saved_badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        }
+      }
+    },
+    "home_today_card_today_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today %@%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日 %@%@"
+          }
+        }
+      }
+    },
+    "metric_error_empty_time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter minutes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分数を入力してください。"
+          }
+        }
+      }
+    },
+    "metric_error_empty_weight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight greater than 0."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0より大きい重量を入力してください。"
+          }
+        }
+      }
+    },
+    "metric_error_not_finite" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid number."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効な数値を入力してください。"
+          }
+        }
+      }
+    },
+    "metric_error_not_numeric" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数値を入力してください。"
+          }
+        }
+      }
+    },
+    "metric_error_time_positive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter minutes greater than 0."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0より大きい分数を入力してください。"
+          }
+        }
+      }
+    },
+    "metric_error_time_too_large" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That duration is too large."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間が大きすぎます。"
+          }
+        }
+      }
+    },
+    "metric_error_weight_positive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight greater than 0."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0より大きい重量を入力してください。"
+          }
+        }
+      }
+    },
+    "metric_error_weight_too_large" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That weight is too large."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重量が大きすぎます。"
+          }
+        }
+      }
+    },
+    "simple_record_error_save_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the record."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を保存できませんでした。"
+          }
+        }
+      }
+    },
+    "history_edit_readonly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This record can only be viewed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録は閲覧のみです。"
+          }
+        }
+      }
+    },
+    "history_readonly_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View only. You can edit or delete simple max records saved in this app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閲覧のみです。修正・削除できるのは、このアプリで保存した簡易記録だけです。"
+          }
+        }
+      }
+    },
+    "settings_watch_max_record_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max-weight logging does not use Watch controls. Watch sync remains only for unfinished past sessions."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大値記録では Watch 操作は使いません。未完了の過去セッション再開時のみ同期します。"
+          }
+        }
+      }
+    },
+    "settings_section_privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads and tracking"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告とトラッキング"
+          }
+        }
+      }
+    },
+    "settings_privacy_options" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change ad consent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告の同意を変更"
+          }
+        }
+      }
+    },
+    "settings_tracking_open_system_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open tracking settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラッキング設定を開く"
+          }
+        }
+      }
+    },
+    "settings_privacy_footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking permission is optional. Logging works even if ads cannot be shown."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラッキングの許可は任意です。広告を出せない場合でも記録は使えます。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

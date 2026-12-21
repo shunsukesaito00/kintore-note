@@ -42,7 +42,7 @@ final class SettingsRepository: SettingsRepositoryProtocol {
 
     func updateWeightUnit(_ unit: String) throws {
         guard let pref = try fetchUserPreference() else { return }
-        pref.weightUnit = unit
+        pref.weightUnit = "kg"
         pref.updatedAt = Date()
         try modelContext.save()
     }

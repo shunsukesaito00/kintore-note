@@ -19,7 +19,7 @@ struct WorkoutSessionFlowView: View {
 
     let draft: WorkoutSessionDraft
     let onDismiss: () -> Void
-    let onSaveSuccess: (UUID) -> Void
+    let onSaveSuccess: (UUID, Bool) -> Void
 
     @State private var viewModel: WorkoutRecordViewModel?
     @State private var currentExerciseIndex = 0
@@ -29,6 +29,7 @@ struct WorkoutSessionFlowView: View {
     @State private var showFullScreenRest = false
     @State private var restTimer = RestTimerManager()
     @State private var exerciseDetailSheet: FocusExerciseDetailSheet?
+    @State private var pendingInterstitialAfterSave = false
 
     var body: some View {
         Group {
@@ -76,11 +77,9 @@ struct WorkoutSessionFlowView: View {
                         let lastExerciseIndex = max(0, vm.draft.exercises.count - 1)
                         let isFullSessionFinish = vm.draft.exercises.count <= 1
                             || currentExerciseIndex >= lastExerciseIndex
-                        WorkoutFinishInterstitialPresenter.shared.runAfterInterstitialIfNeeded(
-                            shouldPresentInterstitial: isFullSessionFinish
-                        ) {
-                            vm.saveSession()
-                        }
+                        guard !vm.isSaving else { return }
+                        pendingInterstitialAfterSave = isFullSessionFinish
+                        vm.saveSession()
                     }
                 } message: { Text(String(localized: "alert_save_message")) }
                 .overlay(alignment: .top) { prBanner(vm: vm) }
@@ -108,11 +107,10 @@ struct WorkoutSessionFlowView: View {
                 .onReceive(NotificationCenter.default.publisher(for: WatchSyncManager.setCompleteRequestNotification)) { _ in
                     vm.completeFirstIncompleteSet()
                 }
-                .onReceive(NotificationCenter.default.publisher(for: WatchSyncManager.weightRepsCompleteRequestNotification)) { note in
+                .onReceive(NotificationCenter.default.publisher(for: WatchSyncManager.weightCompleteRequestNotification)) { note in
                     let info = note.userInfo ?? [:]
                     let w = (info["weightKg"] as? Double) ?? (info["weightKg"] as? NSNumber)?.doubleValue
-                    let r = info["reps"] as? Int ?? (info["reps"] as? NSNumber)?.intValue
-                    if let w, let r, w > 0, r > 0 { vm.applyWatchWeightRepsComplete(weightKg: w, reps: r) }
+                    if let w, w > 0 { vm.applyWatchWeightComplete(weightKg: w) }
                 }
             } else {
                 ProgressView(String(localized: "home_loading"))
@@ -367,7 +365,10 @@ struct WorkoutSessionFlowView: View {
             restTimerManager: restTimer,
             modelContext: modelContext
         )
-        v.onSaveSuccess = { id in HapticHelper.success(); onSaveSuccess(id) }
+        v.onSaveSuccess = { id in
+            HapticHelper.success()
+            onSaveSuccess(id, pendingInterstitialAfterSave)
+        }
         v.onRequestReview = { requestReview() }
         restTimer.restoreFromUserDefaults()
         v.loadPreviousRecords()

@@ -158,6 +158,7 @@ final class HomeNativeAdContainerView: UIView, NativeAdLoaderDelegate {
     }
 
     func loadIfNeeded() {
+        guard AdConsentManager.shared.canShowAds else { return }
         guard adLoader == nil else { return }
         let loader = AdLoader(
             adUnitID: AdMobConfiguration.nativeHomeAdUnitID,

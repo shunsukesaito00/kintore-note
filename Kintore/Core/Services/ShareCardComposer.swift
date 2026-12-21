@@ -20,7 +20,7 @@ enum ShareCardComposer {
         let exerciseCount = exercises.count
         let setCount = exercises.reduce(0) { $0 + $1.sets.count }
         let volume = Int(exercises.reduce(0.0) { total, exercise in
-            total + exercise.sets.reduce(0.0) { $0 + VolumeCalculator.volume(weight: $1.weight, reps: $1.reps) }
+            total + exercise.sets.reduce(0.0) { $0 + max(0, $1.weight ?? 0) }
         })
         let header = String(localized: "share_card_session_title")
         let dateLine = String(format: String(localized: "share_card_date_fmt"), date)
@@ -35,19 +35,19 @@ enum ShareCardComposer {
     static func prCardBodyLine(session: WorkoutSession, weightUnit: String) -> String {
         let exercises = session.workoutExercises.sorted { $0.orderIndex < $1.orderIndex }
         var bestLine = String(localized: "share_card_no_pr")
-        var bestScore: Double = 0
+        var bestWeight: Double = 0
         for exercise in exercises {
             let name = exercise.exercise?.name ?? "種目"
             for set in exercise.sets {
-                let score = VolumeCalculator.volume(weight: set.weight, reps: set.reps)
-                if score > bestScore, let weight = set.weight, let reps = set.reps {
-                    bestScore = score
+                guard let weight = set.weight, weight > 0 else { continue }
+                if weight > bestWeight {
+                    bestWeight = weight
                     bestLine = String(
                         format: String(localized: "share_card_pr_line_fmt"),
                         name,
                         AppFormatters.formatWeightNumber(weight),
                         weightUnit,
-                        reps
+                        1
                     )
                 }
             }

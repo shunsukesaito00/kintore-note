@@ -1,70 +1,43 @@
-# App Review 再提出チェックリスト（2.1(b) IAP / 新ビルド / 1.5 サポート URL）
+# App Review 提出前チェックリスト（1.3.0 / ビルド 6）
 
-## 推奨作業順（再提出前）
+最終更新日: 2026-12-21（ATT / UMP 実装後。Connect 入力・提出・公開は未実施）
 
-1. **GitHub:** **Settings → Pages** で **Build and deployment** の **Source** を **GitHub Actions** にし保存（初回のみ）→ **Actions** で **Deploy GitHub Pages** が成功するまで待つ（必要なら **Run workflow**）→ ブラウザで `https://shunsukesaito00.github.io/kintore-note/support/` が表示されることを確認  
-2. **App Store Connect:** **Support URL** を上記のサポートページ URL に変更  
-3. **App Store Connect:** IAP を審査提出し **アプリバージョンに関連付け** → **Xcode** で新ビルドをアップロード → **審査に再提出**
+今回提出する `らくらく筋トレ記録` では、App内課金・プレミアム機能は提供しません。IAP の関連付けはしません。
 
-ワークフロー定義: [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml)。全体の提出手順: [AppStore_提出完全手順書_らくらく筋トレ記録.md](./AppStore_提出完全手順書_らくらく筋トレ記録.md)。
+Archive: `build/Kintore-1.3.0-6.xcarchive`  
+配布用 IPA: `build/P5Export-1.3.0-6/Kintore.ipa`（Apple Distribution、`get-task-allow=false`。未アップロード）  
+旧 `1.3.0 (3)` と `1.3.0 (5)` は提出対象にしない。Connect 既存ビルドの最大値は `4`。
 
----
+## 提出可否
 
-App Store Connect 上の作業が中心です。リポジトリのアプリコード変更は不要です（商品 ID は既に `com.shunsukesaito.kintore.premium`）。
+ローカルの Archive / 配布用 IPA は 1.3.0 (6)。アップロード、審査提出、公開は承認待ち。実機の ATT / 広告操作確認は未実施のため、実機項目は合格にしていない。
 
-## Guideline 2.1(b) — アプリ内課金の審査提出
+## バイナリ
 
-- [ ] **App Store Connect** → 対象アプリ → **収益化** または **機能** → **アプリ内課金**
-- [ ] **非消耗型**の商品があり、**製品 ID** が次と**完全一致**する  
-  `com.shunsukesaito.kintore.premium`
-- [ ] 表示名・説明・価格・ローカライズを入力済み
-- [ ] **App Review 用スクリーンショット**をアップロード（設定画面のプレミアム欄・購入ボタンが分かる画面）
-- [ ] 当該 IAP の状態が **審査に提出**（Submit）済みで、メタデータに不足がない
-- [ ] **App のバージョン**（提出中の iOS バージョン）の **アプリ内課金** セクションで、上記商品を **このバージョンに関連付け**
+- [x] Xcode 26.3 / iOS 26.2 SDK で Archive できる
+- [x] 配布用 IPA は 1.3.0 (6)、Widget 同梱、Watch なし
+- [x] Connect 既存ビルドの最大は 4。提出候補は 6
+- [x] Release / IPA に DEBUG サンプル文言、テスト広告 ID、`test.txt` がない
+- [x] アプリ / Widget の PrivacyInfo がある
+- [x] ATT 用途文言が日本語・英語である
+- [x] CloudKit entitlement を外した。HealthKit と App Group は残す
+- [ ] Organizer または Transporter でアップロードする（承認後）
 
-参考: [アプリ内課金を提出する](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/submit-an-in-app-purchase)
+## 掲載
 
-## 新ビルドの提出（Apple 要求の「新しいバイナリ」）
+- [ ] アプリ名: らくらく筋トレ記録
+- [ ] サブタイトル: 最大重量をかんたん記録
+- [ ] キーワード 93バイト案を Connect に貼り、残量を確認する
+- [ ] 説明文・更新内容は提出事項 §0.1
+- [ ] iPhone / iPad スクショ各4枚（`screens/p4/`）
+- [ ] Widget / HealthKit / Watch を掲載に書かない
+- [ ] サポート URL が到達し、現行の同意・ATT 説明と一致している
+- [ ] プライバシーポリシー URL を到達可能な現行 URL へ差し替える
+- [ ] App のプライバシー回答が AdMob Device ID（関連付け・トラッキング）と一致している
+- [x] ATT を実装し、許可をアプリ利用の条件にしていない
+- [ ] IAP をこのバージョンに関連付けない
+- [ ] 審査メモは提出事項 §0.1
 
-- [ ] Xcode で **Release** アーカイブを作成
-- [ ] **App Store Connect** → **TestFlight / App** にビルドをアップロード
-- [ ] 審査対象バージョンに **新ビルドを選択**
-- [ ] IAP が紐づいた状態で **審査に再提出**
+## 実機（ユーザー操作）
 
-## 審査メモ（コピー用）— アプリ内課金
-
-```text
-【アプリ内課金】非消耗型 com.shunsukesaito.kintore.premium を App Store Connect で審査提出済みです。App Review 用スクリーンショットを添付し、本バージョンに関連付けました。
-```
-
-```text
-Non-Consumable IAP com.shunsukesaito.kintore.premium has been submitted for review with the required App Review screenshot and linked to this app version.
-```
-
-関連: [AppStore_提出完全手順書_らくらく筋トレ記録.md](./AppStore_提出完全手順書_らくらく筋トレ記録.md) §6
-
----
-
-## Guideline 1.5 — サポート URL
-
-このリポジトリでは **GitHub Pages のソースを GitHub Actions** にします（`docs/` をワークフローでデプロイ）。詳細は [support/README.md](./support/README.md)。
-
-- [ ] **GitHub** → 対象リポジトリ → **Settings** → **Pages** → **Build and deployment** の **Source** で **GitHub Actions** を選び保存（初回のみ）
-- [ ] **Actions** タブで **Deploy GitHub Pages** が緑（成功）である。失敗時はログを確認し、**Run workflow** で再実行可
-- [ ] ブラウザで `https://shunsukesaito00.github.io/kintore-note/support/` が表示されることを確認
-- [ ] **App Store Connect** → アプリ情報 / バージョンの **Support URL** を上記に変更（Issue 一覧のみの URL はガイドライン 1.5 で不十分とされることがある）
-- [ ] 審査メモにサポート URL 更新を記載（任意・下記コピペ可）
-
-**GitHub Actions を使わない場合:** ブランチから **`/docs` フォルダを公開**する手順は [support/README.md](./support/README.md) の「ブランチから直接公開する場合」を参照。**Actions とブランチ公開は併用しない**こと。
-
-サポート用 HTML: [support/index.html](./support/index.html)
-
-## 審査メモ（コピー用）— サポート URL
-
-```text
-Support URL now points to a dedicated support page with FAQ and instructions for contacting us (including GitHub Issues): https://shunsukesaito00.github.io/kintore-note/support/
-```
-
-```text
-【サポート URL】FAQ・問い合わせ方法を記載したページに更新しました: https://shunsukesaito00.github.io/kintore-note/support/
-```
+Debug ビルドで、ATT 許可・拒否、広告、HealthKit、Widget、評価依頼を確認する。未実施項目は合格にしない。データ消去はしない。

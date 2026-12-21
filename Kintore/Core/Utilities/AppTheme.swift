@@ -74,7 +74,7 @@
 // |------|---------------------------|------|
 // | グラフ破線 | `ExerciseDetailView`, `GrowthExerciseTab` 等の `StrokeStyle(dash:)` | 系列識別。影トークンとは別レイヤー。 |
 // | グラフ軸・エリア | `ModernChartStyle` + `modernChart*Axes()` | 軸は `AppTheme` のテキスト色。ライン下塗りは `lineAreaGradient(for:)`。 |
-// | MEMO 記録ナビ | `WorkoutRecordView`, `WorkoutSessionFlowView`, `MemoNavBarWeightUnitPicker` | 青ヘッダ・白文字は記録専用の視認性優先。 |
+// | MEMO 記録ナビ | `WorkoutSessionFlowView`, `MemoNavBarWeightUnitPicker` | 青ヘッダ・白文字は記録専用の視認性優先。 |
 // | 部位一覧シート | `BodyPartExerciseListView` | `memoNavBarBackground` + ダークツールバー。 |
 // | プレミアム訴求 | `PremiumCTAView`, 成長タブのピッカー制限 | マーケ強調。可能なら `accentSoft` への寄せを検討。 |
 // | エクスポート | `ExportService`, `CSVWorkoutRangeExportSheet`, `SettingsView` 共有 | ファイル出力・共有 UI はシステム寄り。 |
@@ -242,6 +242,17 @@ enum AppTheme {
         })
     }
 
+    /// 主要CTAや強調表示に使う濃いアクセント
+    static var accentStrong: Color {
+        Color(uiColor: UIColor { traitCollection in
+            if traitCollection.userInterfaceStyle == .dark {
+                return UIColor(red: 0.3, green: 0.56, blue: 0.9, alpha: 1)
+            } else {
+                return UIColor(red: 0.2, green: 0.47, blue: 0.8, alpha: 1)
+            }
+        })
+    }
+
     /// アクセントの薄い背景（チップ・バッジ・セカンダリボタン背景）
     static var accentSoft: Color {
         accent.opacity(0.12)
@@ -307,9 +318,21 @@ enum AppTheme {
     /// CTA・装飾用グラデ（Onboarding/Statistics 等・ホーム/開始/記録では使わない）
     static var accentGradient: LinearGradient {
         LinearGradient(
-            colors: [accent, accentSecondary],
+            colors: [accentStrong, accent],
             startPoint: .leading,
             endPoint: .trailing
+        )
+    }
+
+    /// ホームヒーローカードや達成カード用の縦グラデーション
+    static var heroGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                accentStrong.opacity(0.95),
+                accent.opacity(0.92)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
         )
     }
 
@@ -333,7 +356,26 @@ enum AppTheme {
     static var destructive: Color { Color.red }
 
     /// 成功・完了（必要時のみ）
-    static var success: Color { accent }
+    static var success: Color {
+        Color(uiColor: UIColor { traitCollection in
+            if traitCollection.userInterfaceStyle == .dark {
+                return UIColor(red: 0.32, green: 0.78, blue: 0.52, alpha: 1)
+            } else {
+                return UIColor(red: 0.2, green: 0.68, blue: 0.42, alpha: 1)
+            }
+        })
+    }
+
+    /// 控えめな注意喚起色
+    static var warning: Color {
+        Color(uiColor: UIColor { traitCollection in
+            if traitCollection.userInterfaceStyle == .dark {
+                return UIColor(red: 0.95, green: 0.71, blue: 0.31, alpha: 1)
+            } else {
+                return UIColor(red: 0.88, green: 0.57, blue: 0.15, alpha: 1)
+            }
+        })
+    }
 
     /// カード用ソフト縦グラデ（廃止推奨・フラット化のため cardBackground を推奨）
     static var cardGradient: LinearGradient {
@@ -558,8 +600,8 @@ enum AppTheme {
         Font.caption2.weight(.bold)
     }
 
-    /// 回数（重量より一段弱く）
-    static var repsDisplayPrimaryFont: Font {
+    /// セカンダリ指標（重量より一段弱く）
+    static var secondaryMetricDisplayFont: Font {
         Font.system(.body, design: .rounded).weight(.semibold)
     }
 
@@ -639,14 +681,14 @@ enum AppTheme {
 
     // MARK: - Elevation / シャドウ（E1=弱 / E2=標準カード・主CTA — 設計表はファイル先頭）
     /// 標準カード（SectionCard 等）— **E2**
-    static let cardShadowRadius: CGFloat = 10
-    static let cardShadowY: CGFloat = 3
-    static let cardShadowOpacity: Double = 0.08
+    static let cardShadowRadius: CGFloat = 14
+    static let cardShadowY: CGFloat = 5
+    static let cardShadowOpacity: Double = 0.1
 
     /// 主 CTA（PrimaryButton）の下方向シャドウ
-    static var primaryButtonShadowColor: Color { Color.black.opacity(0.14) }
-    static let primaryButtonShadowRadius: CGFloat = 8
-    static let primaryButtonShadowY: CGFloat = 4
+    static var primaryButtonShadowColor: Color { accentStrong.opacity(0.34) }
+    static let primaryButtonShadowRadius: CGFloat = 12
+    static let primaryButtonShadowY: CGFloat = 6
 
     /// セカンダリ輪郭ボタンのごく弱い浮き（任意）
     static var secondaryButtonShadowColor: Color { Color.black.opacity(0.06) }
@@ -671,10 +713,24 @@ enum AppTheme {
     static let emptyStateVerticalPadding: CGFloat = 12
 
     /// タブバー下地（シェル — 記録面 L2 と同系の白／ダーク面）
-    static var tabBarChromeBackground: Color { memoRecordSurface }
+    static var tabBarChromeBackground: Color {
+        Color(uiColor: UIColor { trait in
+            if trait.userInterfaceStyle == .dark {
+                return UIColor.secondarySystemBackground.withAlphaComponent(0.92)
+            }
+            return UIColor.systemBackground.withAlphaComponent(0.94)
+        })
+    }
 
     /// `UITabBarAppearance` 用（`tabBarChromeBackground` と同じ動的色）
-    static var tabBarBackgroundUIColor: UIColor { UIColor.systemBackground }
+    static var tabBarBackgroundUIColor: UIColor {
+        UIColor { trait in
+            if trait.userInterfaceStyle == .dark {
+                return UIColor.secondarySystemBackground.withAlphaComponent(0.92)
+            }
+            return UIColor.systemBackground.withAlphaComponent(0.94)
+        }
+    }
 
     // MARK: - アニメーション
     static let animationSpring = Animation.spring(response: 0.35, dampingFraction: 0.8)

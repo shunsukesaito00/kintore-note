@@ -78,9 +78,13 @@ struct WorkoutStartView: View {
                     onDismiss: {
                         draftForSheet = nil
                     },
-                    onSaveSuccess: { savedId in
+                    onSaveSuccess: { savedId, presentInterstitial in
                         draftForSheet = nil
                         onSessionCompleted?(savedId)
+                        if presentInterstitial {
+                            WorkoutFinishInterstitialPresenter.shared.recordSuccessfulSave()
+                            WorkoutFinishInterstitialPresenter.shared.presentAfterSuccessfulSaveIfNeeded()
+                        }
                     }
                 )
                 .environment(\.modelContext, modelContext)

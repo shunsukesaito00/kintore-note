@@ -23,8 +23,12 @@ struct PrimaryButton: View {
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: AppTheme.touchTargetPrimary)
                 .contentShape(Rectangle())
-                .background(AppTheme.accent)
+                .background(AppTheme.accentGradient)
                 .clipShape(RoundedRectangle(cornerRadius: AppTheme.buttonCornerRadius))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppTheme.buttonCornerRadius)
+                        .stroke(.white.opacity(0.22), lineWidth: 1)
+                )
                 .shadow(
                     color: isDisabled ? .clear : AppTheme.primaryButtonShadowColor,
                     radius: AppTheme.primaryButtonShadowRadius,

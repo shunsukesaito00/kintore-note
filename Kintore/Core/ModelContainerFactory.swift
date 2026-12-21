@@ -12,23 +12,16 @@ enum ModelContainerFactory {
 
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.shunsukesaito.kintore", category: "ModelContainer")
 
-    /// スキーマは `KintoreSchemaV1` に集約。軽量マイグレーションに加え、将来は `KintoreMigrationPlan` に段階を追加する。
+    /// スキーマは `KintoreSchemaV1` に集約。本番オープンでは `migrationPlan` を渡さない（App Group 既存ストアとの互換のため）。V2 追加時は `KintoreMigrationPlan` を `ModelContainer` に再指定する。
     private static let schema = Schema(versionedSchema: KintoreSchemaV1.self)
-
-    /// 将来 SwiftData + CloudKit を再度有効化する場合のコンテナ ID（entitlements と一致させる）
-    static let cloudContainerId = "iCloud.com.shunsukesaito.kintore"
 
     private static let appGroupIdentifier = "group.com.shunsukesaito.kintore"
 
     private static let lastOpenErrorKey = "kintore.modelContainer.lastOpenErrorSummary"
+    private static let lastPrimaryOpenErrorKey = "kintore.modelContainer.lastPrimaryOpenErrorSummary"
     private static let lastOpenErrorTimeKey = "kintore.modelContainer.lastOpenErrorDate"
     private static let usingSandboxFallbackKey = "kintore.modelContainer.usingSandboxFallback"
     private static let pendingEraseKey = "kintore.pendingErasePersistentStore"
-
-    /// 旧実装の名残。CloudKit プライマリ廃止のため常に false 相当（キーは読み取り互換のため残す）。
-    static var didFallbackFromCloudKitToLocal: Bool {
-        UserDefaults.standard.bool(forKey: "kintore.modelContainer.fallbackFromCloudToLocal")
-    }
 
     /// App Group ストアが開けず、サンドボックス専用のフォールバックで起動している。
     static var isUsingSandboxFallback: Bool {
@@ -38,6 +31,11 @@ enum ModelContainerFactory {
     /// サポート・設定表示用。直近の永続ストアオープン失敗の要約（永続オープン成功時にクリア）。
     static var lastOpenFailureSummary: String? {
         UserDefaults.standard.string(forKey: lastOpenErrorKey)
+    }
+
+    /// App Group プライマリのみの失敗要約。サンドボックス復帰で `lastOpenFailureSummary` が復帰メモに差し替わっても残る。
+    static var lastPrimaryOpenFailureSummary: String? {
+        UserDefaults.standard.string(forKey: lastPrimaryOpenErrorKey)
     }
 
     /// 設定から「保存データ削除」を予約済みか（次回起動の先頭で削除処理）。
@@ -61,6 +59,7 @@ enum ModelContainerFactory {
 
     static func clearLastOpenFailureRecord() {
         UserDefaults.standard.removeObject(forKey: lastOpenErrorKey)
+        UserDefaults.standard.removeObject(forKey: lastPrimaryOpenErrorKey)
         UserDefaults.standard.removeObject(forKey: lastOpenErrorTimeKey)
     }
 
@@ -79,7 +78,6 @@ enum ModelContainerFactory {
                 Self.eraseSwiftDataArtifactsInDirectory(support, using: fm)
             }
         }
-        logger.notice("Performed pending persistent store erase (best-effort).")
     }
 
     private static func eraseSwiftDataArtifactsInDirectory(_ base: URL, using fm: FileManager) {
@@ -106,8 +104,19 @@ enum ModelContainerFactory {
     }
 
     /// アプリ本番用（永続化）。まず App Group 既定、失敗時はサンドボックス専用の別ストア。
+    /// すでにサンドボックスへ切り替わっている場合は、そのストアをそのまま開く。
+    /// 共有側を毎回復元しようとすると、開けないたびに起動警告が出て、切り替えた後の記録も見えなくなる。
     static func makeProduction() throws -> ModelContainer {
         UserDefaults.standard.set(false, forKey: "kintore.modelContainer.fallbackFromCloudToLocal")
+
+        if UserDefaults.standard.bool(forKey: usingSandboxFallbackKey), sandboxStoreFileExists() {
+            do {
+                return try ModelContainer(for: schema, configurations: [sandboxConfiguration()])
+            } catch {
+                recordProductionOpenFailure(error, phase: "established_sandbox")
+            }
+        }
+
         UserDefaults.standard.set(false, forKey: usingSandboxFallbackKey)
 
         let primary = ModelConfiguration(
@@ -120,29 +129,16 @@ enum ModelContainerFactory {
         )
 
         do {
-            let container = try ModelContainer(
-                for: schema,
-                migrationPlan: KintoreMigrationPlan.self,
-                configurations: [primary]
-            )
+            let container = try ModelContainer(for: schema, configurations: [primary])
             clearLastOpenFailureRecord()
             return container
         } catch {
             recordProductionOpenFailure(error, phase: "primary_app_group")
-            let secondary = ModelConfiguration(
-                "KintoreSandboxFallback",
-                schema: schema,
-                isStoredInMemoryOnly: false,
-                allowsSave: true,
-                groupContainer: .none,
-                cloudKitDatabase: .none
-            )
+            if let primarySummary = UserDefaults.standard.string(forKey: lastOpenErrorKey) {
+                UserDefaults.standard.set(primarySummary, forKey: lastPrimaryOpenErrorKey)
+            }
             do {
-                let container = try ModelContainer(
-                    for: schema,
-                    migrationPlan: KintoreMigrationPlan.self,
-                    configurations: [secondary]
-                )
+                let container = try ModelContainer(for: schema, configurations: [sandboxConfiguration()])
                 UserDefaults.standard.set(true, forKey: usingSandboxFallbackKey)
                 let note = String(
                     format: String(localized: "model_store_sandbox_recovery_note_format"),
@@ -151,13 +147,36 @@ enum ModelContainerFactory {
                 )
                 UserDefaults.standard.set(String(note.prefix(500)), forKey: lastOpenErrorKey)
                 UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: lastOpenErrorTimeKey)
-                logger.notice("Opened secondary sandbox-only persistent store after primary failure.")
                 return container
             } catch let secondaryError {
                 recordProductionOpenFailure(secondaryError, phase: "secondary_sandbox")
                 throw secondaryError
             }
         }
+    }
+
+    private static func sandboxConfiguration() -> ModelConfiguration {
+        ModelConfiguration(
+            "KintoreSandboxFallback",
+            schema: schema,
+            isStoredInMemoryOnly: false,
+            allowsSave: true,
+            groupContainer: .none,
+            cloudKitDatabase: .none
+        )
+    }
+
+    private static func sandboxStoreFileExists() -> Bool {
+        guard let url = sandboxStoreURL() else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
+    }
+
+    /// `ModelConfiguration("KintoreSandboxFallback", groupContainer: .none)` の実ファイル。
+    private static func sandboxStoreURL() -> URL? {
+        FileManager.default
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask)
+            .first?
+            .appendingPathComponent("KintoreSandboxFallback.store")
     }
 
     /// Preview / テスト用（インメモリ）
@@ -170,19 +189,7 @@ enum ModelContainerFactory {
             groupContainer: .automatic,
             cloudKitDatabase: .none
         )
-        return try ModelContainer(
-            for: schema,
-            migrationPlan: KintoreMigrationPlan.self,
-            configurations: [config]
-        )
+        return try ModelContainer(for: schema, configurations: [config])
     }
 
-    /// エラー文言にマイグレーション関連語が含まれるか（設定画面の案内用）。
-    static var lastOpenFailureLooksLikeMigrationIssue: Bool {
-        guard let s = lastOpenFailureSummary?.lowercased() else { return false }
-        return s.contains("migration")
-            || s.contains("schema")
-            || s.contains("version")
-            || s.contains("マイグレーション")
-    }
 }

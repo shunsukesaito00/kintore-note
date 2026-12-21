@@ -811,6 +811,7 @@ extension View {
             .overlay(
                 RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius)
                     .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
+                    .allowsHitTesting(false)
             )
             .shadow(
                 color: .black.opacity(AppTheme.cardShadowOpacity),

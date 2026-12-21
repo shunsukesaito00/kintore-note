@@ -1,22 +1,22 @@
-# App Review 提出前チェックリスト（1.3.0 / ビルド 6）
+# App Review 提出前チェックリスト（1.3.0 / ビルド 7）
 
-最終更新日: 2026-12-21（ATT / UMP 実装後。Connect 入力・提出・公開は未実施）
+最終更新日: 2026-12-22（UI 修正反映後。Connect 入力・提出・公開は未実施）
 
 今回提出する `らくらく筋トレ記録` では、App内課金・プレミアム機能は提供しません。IAP の関連付けはしません。
 
-Archive: `build/Kintore-1.3.0-6.xcarchive`  
-配布用 IPA: `build/P5Export-1.3.0-6/Kintore.ipa`（Apple Distribution、`get-task-allow=false`。未アップロード）  
-旧 `1.3.0 (3)` と `1.3.0 (5)` は提出対象にしない。Connect 既存ビルドの最大値は `4`。
+Archive: `build/Kintore-1.3.0-7.xcarchive`  
+配布用 IPA: `build/P5Export-1.3.0-7/Kintore.ipa`（Apple Distribution、`get-task-allow=false`。未アップロード）  
+旧 `1.3.0 (3)` `1.3.0 (5)` `1.3.0 (6)` は提出対象にしない。Connect 既存ビルドの最大値は `4`。
 
 ## 提出可否
 
-ローカルの Archive / 配布用 IPA は 1.3.0 (6)。アップロード、審査提出、公開は承認待ち。実機の ATT / 広告操作確認は未実施のため、実機項目は合格にしていない。
+ローカルの Archive / 配布用 IPA は 1.3.0 (7)。アップロード、審査提出、公開は承認待ち。実機の ATT / 広告操作の一部は未実施のため、その項目は合格にしていない。
 
 ## バイナリ
 
 - [x] Xcode 26.3 / iOS 26.2 SDK で Archive できる
-- [x] 配布用 IPA は 1.3.0 (6)、Widget 同梱、Watch なし
-- [x] Connect 既存ビルドの最大は 4。提出候補は 6
+- [x] 配布用 IPA は 1.3.0 (7)、Widget 同梱、Watch なし
+- [x] Connect 既存ビルドの最大は 4。提出候補は 7
 - [x] Release / IPA に DEBUG サンプル文言、テスト広告 ID、`test.txt` がない
 - [x] アプリ / Widget の PrivacyInfo がある
 - [x] ATT 用途文言が日本語・英語である

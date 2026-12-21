@@ -16,7 +16,7 @@ struct GrowthOverviewTab: View {
                 recentGrowthCard
             }
             .padding(.horizontal, AppTheme.screenHorizontalPaddingCompact)
-            .padding(.top, AppTheme.screenEdgeTopPadding)
+            .padding(.top, AppTheme.spacingMD)
             .padding(.bottom, AppTheme.screenEdgeBottomPadding)
         }
         .background(AppTheme.appBackground)

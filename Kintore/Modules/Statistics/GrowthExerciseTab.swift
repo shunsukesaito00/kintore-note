@@ -20,7 +20,7 @@ struct GrowthExerciseTab: View {
                 }
             }
             .padding(.horizontal, AppTheme.screenHorizontalPaddingCompact)
-            .padding(.top, AppTheme.screenEdgeTopPadding)
+            .padding(.top, AppTheme.spacingMD)
             .padding(.bottom, AppTheme.screenEdgeBottomPadding)
         }
         .background(AppTheme.appBackground)
@@ -77,16 +77,16 @@ private struct ExerciseGrowthCard: View {
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             Text(primaryMaxValue)
-                                .font(.system(.title3, design: .rounded).weight(.bold))
+                                .font(AppTheme.weightDisplayPrimaryFont)
                                 .foregroundStyle(AppTheme.primaryText)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.65)
                             Text(changeText)
-                                .font(.caption.weight(.bold))
+                                .font(AppTheme.bodySecondaryFont.weight(.semibold))
                                 .foregroundStyle(changeColor)
                         }
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
+                            .font(AppTheme.captionTypographyFont.weight(.semibold))
                             .foregroundStyle(AppTheme.tertiaryText)
                     }
 
@@ -221,14 +221,14 @@ private struct ExerciseGrowthCard: View {
     }
 
     private func metric(title: String, value: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: AppTheme.spacingXS) {
             Text(value)
-                .font(.system(.subheadline, design: .rounded).weight(.bold))
+                .font(AppTheme.secondaryMetricDisplayFont)
                 .foregroundStyle(AppTheme.primaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             Text(title)
-                .font(.caption2)
+                .font(AppTheme.captionTypographyFont)
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: .infinity)

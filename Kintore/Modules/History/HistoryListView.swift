@@ -124,9 +124,9 @@ struct HistoryListView: View {
                         refreshSelectedDay(vm: vm)
                     } label: {
                         Text(label)
-                            .font(.subheadline.weight(isActive ? .semibold : .regular))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
+                            .font(AppTheme.chipLabelFont.weight(isActive ? .semibold : .medium))
+                            .padding(.horizontal, AppTheme.spacingMD)
+                            .padding(.vertical, AppTheme.spacingSM)
                             .background(isActive ? AppTheme.accent : AppTheme.memoInputCellFill)
                             .foregroundStyle(isActive ? .white : AppTheme.primaryText)
                             .clipShape(Capsule())
@@ -229,31 +229,49 @@ struct HistoryListView: View {
     // MARK: - Rows
 
     private func historyMaxRow(_ row: HistoryExerciseMaxRow, day: Date) -> some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
+        VStack(alignment: .leading, spacing: 0) {
             NavigationLink(value: ExerciseNavTarget(id: row.exerciseId, name: row.exerciseName)) {
-                maxRowCard(row)
+                maxRowPrimaryContent(row)
             }
             .buttonStyle(.plain)
+
             if row.canEdit {
-                HStack(spacing: AppTheme.spacingSM) {
+                Rectangle()
+                    .fill(AppTheme.separator.opacity(0.35))
+                    .frame(height: AppTheme.cardStrokeWidth)
+                    .padding(.horizontal, AppTheme.spacingMD)
+
+                HStack(spacing: AppTheme.spacingXL) {
                     Button(String(localized: "history_edit_action")) {
                         editTarget = HistoryMaxEditTarget(day: day, row: row)
                     }
-                    .font(AppTheme.captionTypographyFont.weight(.semibold))
+                    .font(AppTheme.bodySecondaryFont.weight(.semibold))
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(minHeight: 44)
                     Button(String(localized: "history_delete_action"), role: .destructive) {
                         deleteTarget = HistoryMaxEditTarget(day: day, row: row)
                     }
-                    .font(AppTheme.captionTypographyFont.weight(.semibold))
+                    .font(AppTheme.bodySecondaryFont.weight(.semibold))
+                    .frame(minHeight: 44)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, AppTheme.spacingMD)
+                .padding(.bottom, AppTheme.spacingXS)
             } else {
                 Text(String(localized: "history_readonly_hint"))
-                    .font(AppTheme.captionTypographyFont)
+                    .font(AppTheme.bodySecondaryFont)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, AppTheme.spacingMD)
+                    .padding(.bottom, AppTheme.spacingMD)
+                    .padding(.top, AppTheme.spacingSM)
             }
         }
+        .background(AppTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
+                .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
+        )
     }
 
     private func saveHistoryEdit(target: HistoryMaxEditTarget, text: String) {
@@ -301,51 +319,47 @@ struct HistoryListView: View {
         calendarReloadToken += 1
     }
 
-    private func maxRowCard(_ row: HistoryExerciseMaxRow) -> some View {
-        HStack(spacing: AppTheme.spacingSM) {
-            VStack(alignment: .leading, spacing: 2) {
+    private func maxRowPrimaryContent(_ row: HistoryExerciseMaxRow) -> some View {
+        HStack(alignment: .center, spacing: AppTheme.spacingSM) {
+            VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
                 Text(row.exerciseName)
-                    .font(AppTheme.bodyTypographyFont.weight(.semibold))
+                    .font(AppTheme.bodySemiboldFont)
                     .foregroundStyle(AppTheme.primaryText)
                     .lineLimit(1)
-                HStack(spacing: AppTheme.spacingXS) {
-                    if !row.bodyPart.isEmpty {
-                        Text(row.bodyPart)
-                            .font(AppTheme.captionTypographyFont)
-                            .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    Text(metricText(for: row))
-                        .font(AppTheme.captionTypographyFont.weight(.semibold))
-                        .foregroundStyle(AppTheme.accent)
+                if !row.bodyPart.isEmpty {
+                    Text(row.bodyPart)
+                        .font(AppTheme.bodySecondaryFont)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: AppTheme.spacingSM)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(String(localized: "history_max_metric_label"))
+                    .font(AppTheme.captionTypographyFont)
+                    .foregroundStyle(AppTheme.secondaryText)
+                Text(metricValueText(for: row))
+                    .font(AppTheme.weightDisplayPrimaryFont)
+                    .foregroundStyle(AppTheme.primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
+                .font(AppTheme.captionTypographyFont.weight(.semibold))
                 .foregroundStyle(AppTheme.tertiaryText)
         }
         .padding(AppTheme.spacingMD)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                .stroke(AppTheme.cardBorder, lineWidth: AppTheme.cardStrokeWidth)
-        )
+        .contentShape(Rectangle())
     }
 
-    private func metricText(for row: HistoryExerciseMaxRow) -> String {
+    private func metricValueText(for row: HistoryExerciseMaxRow) -> String {
         switch row.kind {
         case .time:
             let minutes = max(1, Int(round(Double(row.durationSeconds ?? 0) / 60.0)))
-            return String(format: String(localized: "history_max_time_format"), minutes)
+            return String(format: String(localized: "history_max_time_value_format"), minutes)
         case .strength, .weightedBodyweight, .cardio:
             let kg = row.maxWeightKg ?? 0
             let display = weightUnit == "lb" ? AppFormatters.kilogramsToPounds(kg) : kg
-            return String(
-                format: String(localized: "history_max_weight_format"),
-                AppFormatters.formatWeightNumber(display),
-                weightUnit
-            )
+            return "\(AppFormatters.formatWeightNumber(display))\(weightUnit)"
         }
     }
 
@@ -354,21 +368,21 @@ struct HistoryListView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacingXS) {
             ForEach(Array(sessionIds.enumerated()), id: \.element) { index, sessionId in
                 NavigationLink(value: sessionId) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppTheme.spacingSM) {
                         Image(systemName: "doc.text")
-                            .font(.caption)
+                            .font(AppTheme.bodySecondaryFont)
                         Text(
                             sessionIds.count == 1
                                 ? String(localized: "history_session_detail_link")
                                 : String(format: String(localized: "history_session_detail_link_n"), index + 1)
                         )
-                        .font(AppTheme.captionTypographyFont.weight(.medium))
+                        .font(AppTheme.bodySecondaryFont.weight(.medium))
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.semibold))
+                            .font(AppTheme.captionTypographyFont.weight(.semibold))
                     }
                     .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, AppTheme.spacingSM)
                 }
                 .buttonStyle(.plain)
             }

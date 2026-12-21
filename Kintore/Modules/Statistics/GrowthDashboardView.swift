@@ -90,52 +90,58 @@ struct GrowthDashboardView: View {
     private func dashboardContent(vm: StatisticsViewModel) -> some View {
         VStack(spacing: 0) {
             tabBar
-            TabView(selection: $selectedTab) {
-                GrowthExerciseTab(viewModel: vm, weightUnit: weightUnit)
-                    .tag(GrowthTab.exercises)
-                GrowthOverviewTab(viewModel: vm, weightUnit: weightUnit)
-                    .tag(GrowthTab.summary)
-                GrowthTrendsTab(viewModel: vm, weightUnit: weightUnit)
-                    .tag(GrowthTab.trends)
-                GrowthBalanceTab(viewModel: vm, weightUnit: weightUnit)
-                    .tag(GrowthTab.balance)
+            // ページ式 TabView だと内側の Picker / チップがタップを取れないため、明示切替にする
+            Group {
+                switch selectedTab {
+                case .exercises:
+                    GrowthExerciseTab(viewModel: vm, weightUnit: weightUnit)
+                case .summary:
+                    GrowthOverviewTab(viewModel: vm, weightUnit: weightUnit)
+                case .trends:
+                    GrowthTrendsTab(viewModel: vm, weightUnit: weightUnit)
+                case .balance:
+                    GrowthBalanceTab(viewModel: vm, weightUnit: weightUnit)
+                }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(AppTheme.animationTabTransition(reduceMotion: reduceMotion), value: selectedTab)
         }
+        .background(AppTheme.appBackground)
     }
 
     private var tabBar: some View {
-        HStack(spacing: 0) {
-            ForEach(GrowthTab.allCases, id: \.self) { tab in
-                Button {
-                    selectedTab = tab
-                } label: {
-                    VStack(spacing: AppTheme.spacingXS) {
-                        Text(tab.displayName)
-                            .font(AppTheme.bodySemiboldFont)
-                            .foregroundStyle(selectedTab == tab ? AppTheme.accent : AppTheme.secondaryText)
-                        RoundedRectangle(cornerRadius: 1.5)
-                            .fill(selectedTab == tab ? AppTheme.accent : Color.clear)
-                            .frame(height: 3)
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                ForEach(GrowthTab.allCases, id: \.self) { tab in
+                    Button {
+                        selectedTab = tab
+                    } label: {
+                        VStack(spacing: AppTheme.spacingXS) {
+                            Text(tab.displayName)
+                                .font(AppTheme.bodySecondaryFont.weight(.semibold))
+                                .foregroundStyle(selectedTab == tab ? AppTheme.accent : AppTheme.secondaryText)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            RoundedRectangle(cornerRadius: 1.5)
+                                .fill(selectedTab == tab ? AppTheme.accent : Color.clear)
+                                .frame(height: 3)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, AppTheme.spacingSM)
+                        .contentShape(Rectangle())
+                        .animation(AppTheme.animationTabTransition(reduceMotion: reduceMotion), value: selectedTab)
                     }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .animation(AppTheme.animationTabTransition(reduceMotion: reduceMotion), value: selectedTab)
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
             }
-        }
-        .padding(.horizontal, AppTheme.screenHorizontalPaddingCompact)
-        .padding(.top, AppTheme.spacingXS)
-        .padding(.bottom, AppTheme.spacingXS)
-        .background(AppTheme.cardBackground)
-        .overlay(alignment: .bottom) {
+            .padding(.horizontal, AppTheme.screenHorizontalPaddingCompact)
+
             Rectangle()
-                .fill(AppTheme.separator.opacity(0.35))
-                .frame(height: AppTheme.cardStrokeWidth)
+                .fill(AppTheme.separator.opacity(0.55))
+                .frame(height: 1)
         }
+        .background(AppTheme.appBackground)
     }
 }
 
@@ -497,7 +503,7 @@ struct GrowthTrendsTab: View {
                 prCard
             }
             .padding(.horizontal, AppTheme.screenHorizontalPaddingCompact)
-            .padding(.top, AppTheme.screenEdgeTopPadding)
+            .padding(.top, AppTheme.spacingMD)
             .padding(.bottom, AppTheme.screenEdgeBottomPadding)
         }
         .background(AppTheme.appBackground)
@@ -524,7 +530,7 @@ struct GrowthTrendsTab: View {
                     }
                     Spacer()
                     Text(deltaText)
-                        .font(.caption.weight(.bold))
+                        .font(AppTheme.chipLabelFont.weight(.bold))
                         .foregroundStyle(deltaText.hasPrefix("-") ? AppTheme.destructive : AppTheme.accent)
                         .padding(.horizontal, AppTheme.spacingSM)
                         .padding(.vertical, 6)
@@ -533,21 +539,26 @@ struct GrowthTrendsTab: View {
                 }
 
                 Text(headlineValue)
-                    .font(.system(size: 42, weight: .bold, design: .rounded))
+                    .font(AppTheme.homeHeroVolumeFont)
                     .foregroundStyle(AppTheme.primaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
 
-                Picker("指標", selection: $selectedMetric) {
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: AppTheme.spacingSM),
+                        GridItem(.flexible(), spacing: AppTheme.spacingSM)
+                    ],
+                    spacing: AppTheme.spacingSM
+                ) {
                     ForEach(TrendMetric.allCases, id: \.self) { metric in
-                        Text(metric.rawValue).tag(metric)
+                        metricButton(metric)
                     }
                 }
-                .pickerStyle(.segmented)
 
                 if selectedMetric == .maxWeight, !loadExerciseSnapshots.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: AppTheme.spacingXS) {
+                        HStack(spacing: AppTheme.spacingSM) {
                             ForEach(loadExerciseSnapshots.prefix(12)) { snapshot in
                                 exerciseChip(snapshot)
                             }
@@ -555,7 +566,7 @@ struct GrowthTrendsTab: View {
                     }
                 }
 
-                HStack(spacing: AppTheme.spacingXS) {
+                HStack(spacing: AppTheme.spacingSM) {
                     ForEach(TrendRange.allCases, id: \.self) { range in
                         rangeButton(range)
                     }
@@ -577,20 +588,43 @@ struct GrowthTrendsTab: View {
         }
     }
 
+    private func metricButton(_ metric: TrendMetric) -> some View {
+        let isSelected = selectedMetric == metric
+        return Button {
+            selectedMetric = metric
+        } label: {
+            Text(metric.rawValue)
+                .font(AppTheme.bodySecondaryFont.weight(.semibold))
+                .foregroundStyle(isSelected ? .white : AppTheme.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .padding(.horizontal, AppTheme.spacingSM)
+                .background(isSelected ? AppTheme.accent : AppTheme.memoInputCellFill)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.chipCornerRadius, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
     private func exerciseChip(_ snapshot: StatisticsViewModel.ExerciseGrowthSnapshot) -> some View {
         let isSelected = snapshot.exerciseId == (selectedExerciseId ?? selectedExerciseSnapshot?.exerciseId)
         return Button {
             selectedExerciseId = snapshot.exerciseId
         } label: {
             Text(snapshot.name)
-                .font(.caption.weight(.semibold))
+                .font(AppTheme.chipLabelFont.weight(.semibold))
                 .foregroundStyle(isSelected ? .white : AppTheme.primaryText)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.horizontal, AppTheme.spacingMD)
+                .padding(.vertical, AppTheme.spacingSM)
+                .frame(minHeight: 36)
                 .background(isSelected ? AppTheme.accent : AppTheme.memoInputCellFill)
                 .clipShape(Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func rangeButton(_ range: TrendRange) -> some View {
@@ -599,14 +633,15 @@ struct GrowthTrendsTab: View {
             selectedRange = range
         } label: {
             Text(range.rawValue)
-                .font(.caption.weight(.bold))
+                .font(AppTheme.chipLabelFont.weight(.bold))
                 .foregroundStyle(isSelected ? .white : AppTheme.secondaryText)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 36)
                 .background(isSelected ? AppTheme.primaryText : AppTheme.inputFill.opacity(0.75))
                 .clipShape(Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var periodComparisonCard: some View {
@@ -706,7 +741,7 @@ struct GrowthBalanceTab: View {
                 heatmapCard
             }
             .padding(.horizontal, AppTheme.screenHorizontalPaddingCompact)
-            .padding(.top, AppTheme.screenEdgeTopPadding)
+            .padding(.top, AppTheme.spacingMD)
             .padding(.bottom, AppTheme.screenEdgeBottomPadding)
         }
         .background(AppTheme.appBackground)
